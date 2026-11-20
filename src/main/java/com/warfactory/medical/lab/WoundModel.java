@@ -10,6 +10,7 @@ import com.warfactory.medical.body.limb.LimbType;
 import com.warfactory.medical.body.trauma.Trauma;
 import com.warfactory.medical.damage.DamageEvents;
 import com.wf.wflib.armor.api.ArmorOutcome;
+import com.wf.wflib.armor.api.ArmorSetups;
 import com.wf.wflib.armor.api.ArmorStacks;
 import com.wf.wflib.damage.api.Threat;
 import com.wf.wflib.round.api.KineticPreset;
@@ -23,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -138,6 +140,11 @@ final class WoundModel {
             case LEGS -> List.of(LimbType.LEFT_LEG, LimbType.RIGHT_LEG);
             default -> new ArrayList<>();
         };
+    }
+
+    static List<LimbType> covered(ArmorSetups.Setup set) {
+        return Arrays.stream(LimbType.VALUES)
+                .filter(l -> set.covers().stream().anyMatch(sl -> limbsOf(sl).contains(l))).toList();
     }
 
     static String limbName(LimbType l) {

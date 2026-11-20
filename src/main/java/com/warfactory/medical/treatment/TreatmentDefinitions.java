@@ -1,6 +1,7 @@
 package com.warfactory.medical.treatment;
 
 import com.electronwill.nightconfig.core.Config;
+import com.warfactory.medical.body.MedicalDefinitions;
 import com.warfactory.medical.body.trauma.TraumaCategory;
 import com.warfactory.medical.body.trauma.TreatmentAction;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +22,7 @@ public final class TreatmentDefinitions {
     }
 
     public static Map<String, Treatment> load(Path configDir) {
-        return com.warfactory.medical.body.MedicalDefinitions.load(configDir, "treatment", TreatmentDefinitions::read,
+        return MedicalDefinitions.load(configDir, "treatment", TreatmentDefinitions::read,
                 Map::isEmpty, TreatmentDefinitions::defaultTreatments);
     }
 

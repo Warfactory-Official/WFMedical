@@ -15,6 +15,7 @@ import net.minecraft.util.RandomSource;
 
 import java.util.List;
 import java.util.Map;
+import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 
 /** Shared builders for the unit suite: the shipped trauma/treatment definitions, and posed profiles. */
 public final class Fixtures {
@@ -145,7 +146,7 @@ public final class Fixtures {
         }
 
         @Override
-        public net.minecraft.world.level.levelgen.PositionalRandomFactory forkPositional() {
+        public PositionalRandomFactory forkPositional() {
             return delegate.forkPositional();
         }
 

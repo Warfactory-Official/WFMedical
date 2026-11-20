@@ -85,7 +85,7 @@ class MedicalEngineTest {
         void aSmallBleedClotsByItself() {
             // Below bleedingSelfHealThreshold even a major bleeding wound closes without treatment. Above it
             // the wound worsens instead -- that threshold is the whole "do I need a bandage?" decision.
-            double threshold = com.warfactory.medical.body.MedicalConfig.bleedingSelfHealThreshold();
+            double threshold = MedicalConfig.bleedingSelfHealThreshold();
             Trauma nick = wound(LimbType.LEFT_ARM, "laceration_large", (float) threshold * 0.5F);
             assertTrue(nick.bleeding() > 0.0F);
             advance(minutes(30));
@@ -133,7 +133,7 @@ class MedicalEngineTest {
 
         @Test
         void anUnsplintedFractureAlsoKnitsButFarMoreSlowly() {
-            double fractureMinutes = com.warfactory.medical.body.MedicalConfig.fractureSelfHealMinutes();
+            double fractureMinutes = MedicalConfig.fractureSelfHealMinutes();
             Trauma broken = wound(LimbType.RIGHT_LEG, "fracture", 1.0F);
             advance(minutes((int) fractureMinutes + 5));
             assertTrue(profile.limb(LimbType.RIGHT_LEG).getTraumas().isEmpty(),
@@ -185,7 +185,7 @@ class MedicalEngineTest {
         void aClottingBoostSpeedsUpSelfHealing() {
             // Three seconds: short enough that neither run finishes, so this compares rates rather than
             // two wounds that both happen to have closed.
-            float start = (float) com.warfactory.medical.body.MedicalConfig.bleedingSelfHealThreshold() - 0.01F;
+            float start = (float) MedicalConfig.bleedingSelfHealThreshold() - 0.01F;
             Trauma withBoost = wound(LimbType.TORSO, "laceration_large", start);
             profile.setClottingBoost(1.0F);
             advance(60);
@@ -203,7 +203,7 @@ class MedicalEngineTest {
         @Test
         void aClottingBoostLetsALargerWoundClotThanItOtherwiseCould() {
             // The boost raises bleedingSelfHealThreshold; above that line a wound worsens instead of clotting.
-            float over = (float) com.warfactory.medical.body.MedicalConfig.bleedingSelfHealThreshold() + 0.05F;
+            float over = (float) MedicalConfig.bleedingSelfHealThreshold() + 0.05F;
 
             Trauma untreated = wound(LimbType.TORSO, "laceration_large", over);
             advance(minutes(2));
@@ -323,7 +323,7 @@ class MedicalEngineTest {
 
         private DerivedStats stats(float systemicPain, double bleeding) {
             return new DerivedStats(30.0F, 0.0F, 30.0F, bleeding, systemicPain, systemicPain, 1.0F, false,
-                    1.0F, com.warfactory.medical.body.HealthState.UNCONSCIOUS,
+                    1.0F, HealthState.UNCONSCIOUS,
                     false, false, false, false, false, false, false, 1.0D, 80.0F, 0.0F);
         }
 

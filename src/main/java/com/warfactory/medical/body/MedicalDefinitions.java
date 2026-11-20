@@ -17,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -305,7 +306,7 @@ public final class MedicalDefinitions {
     public static List<String> strList(Config c, String key) {
         Object o = raw(c, key);
         if (o instanceof List<?> list) {
-            java.util.ArrayList<String> out = new java.util.ArrayList<>(list.size());
+            ArrayList<String> out = new ArrayList<>(list.size());
             for (Object e : list) {
                 if (e instanceof String s) {
                     out.add(s);

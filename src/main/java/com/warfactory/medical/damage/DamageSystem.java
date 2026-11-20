@@ -1,6 +1,8 @@
 package com.warfactory.medical.damage;
 
 import com.warfactory.medical.MedicalSystem;
+import com.warfactory.medical.lab.MedicalLabs;
+import com.wf.wflib.core.api.WFSystems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
@@ -36,8 +38,8 @@ public final class DamageSystem implements MedicalSystem {
                 .playToClient(HitReactionPacket.TYPE, HitReactionPacket.STREAM_CODEC,
                         (packet, ctx) -> com.warfactory.medical.damage.client.HitReactionAnim.play(packet)));
         DamageCommands.register();
-        if (com.wf.wflib.core.api.WFSystems.enabled("wflib:labs")) {
-            com.warfactory.medical.lab.MedicalLabs.register();
+        if (WFSystems.enabled("wflib:labs")) {
+            MedicalLabs.register();
         }
     }
 }

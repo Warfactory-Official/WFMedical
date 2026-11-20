@@ -20,6 +20,7 @@ import com.warfactory.medical.body.trauma.TraumaCategory;
 import com.warfactory.medical.body.trauma.TraumaTypes;
 import com.warfactory.medical.body.trauma.TraumaType;
 import com.warfactory.medical.body.network.BodyNetwork;
+import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.ResourceLocation;
@@ -588,7 +589,7 @@ public final class MedicalCommands {
     }
 
     public static String fmt(double v) {
-        return String.format(java.util.Locale.ROOT, "%.2f", v);
+        return String.format(Locale.ROOT, "%.2f", v);
     }
 
     private static String buildDump(ServerPlayer p, MedicalProfile profile, DerivedStats stats) {

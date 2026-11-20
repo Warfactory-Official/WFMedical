@@ -23,7 +23,7 @@ public final class Strikes {
     public static DamageCategory category(ThreatKind kind) {
         return switch (kind) {
             case SMALL_ARMS, KINETIC -> DamageCategory.BALLISTIC;
-            case HE, HEAT, TANDEM_HEAT -> DamageCategory.EXPLOSION;
+            case HE, HEAT, TANDEM_HEAT, HESH, EFP -> DamageCategory.EXPLOSION;
         };
     }
 

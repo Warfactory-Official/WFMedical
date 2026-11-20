@@ -1,7 +1,9 @@
 package com.warfactory.medical.body;
 
 import com.warfactory.medical.WFMedical;
+import com.warfactory.medical.substance.SubstanceContent;
 import com.warfactory.medical.treatment.TreatmentContent;
+import java.util.stream.Stream;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -35,8 +37,8 @@ public final class DataGenerators {
 
         @Override
         protected void registerModels() {
-            for (DeferredHolder<Item, ? extends Item> item : java.util.stream.Stream.concat(
-                    TreatmentContent.ITEMS.stream(), com.warfactory.medical.substance.SubstanceContent.ITEMS.stream()).toList()) {
+            for (DeferredHolder<Item, ? extends Item> item : Stream.concat(
+                    TreatmentContent.ITEMS.stream(), SubstanceContent.ITEMS.stream()).toList()) {
                 String name = item.getId().getPath();
                 if (existingFileHelper.exists(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, name),
                         PackType.CLIENT_RESOURCES, ".obj", "models/item")) {

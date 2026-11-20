@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -90,7 +91,7 @@ public final class ChainProducer implements LabProducer {
             covers.add(new Cover(t[0], Double.parseDouble(t[1]), Double.parseDouble(t[2]), LabCover.material(t[0])));
         }
         List<LimbType> limbs = Arrays.stream(ctx.param("limbs", "head,torso").split(","))
-                .map(n -> LimbType.valueOf(n.trim().toUpperCase(java.util.Locale.ROOT))).toList();
+                .map(n -> LimbType.valueOf(n.trim().toUpperCase(Locale.ROOT))).toList();
         HitZones.Plan plan = HitZones.plan(ctx, ranges, "stand", "centre", true);
         PhysiologyParams params = MedicalConfig.toPhysiologyParams();
         Map<String, WoundModel.Sim> cache = new ConcurrentHashMap<>();
@@ -133,22 +134,19 @@ public final class ChainProducer implements LabProducer {
                 }
                 Vec3 vel = new Vec3(exit / 20.0, 0.0, 0.0);
                 double damage = Rounds.impactDamage(p, vel);
-                Map<LimbType, WoundAgg> bare = new EnumMap<>(LimbType.class);
-                if (pPerf > 0.0) {
-                    for (LimbType limb : LimbType.VALUES) {
-                        bare.put(limb, WoundAgg.run(level, victim, null, EquipmentSlot.CHEST, limb, p, vel, damage,
-                                l.damageScale(), samples, seed, params, cache));
-                    }
-                }
+                Map<LimbType, WoundAgg> bare = pPerf > 0.0 ? WoundAgg.runLimbs(level, victim, null,
+                        EquipmentSlot.CHEST, List.of(LimbType.VALUES), p, vel, damage, l.damageScale(), samples, seed,
+                        params, cache) : new EnumMap<>(LimbType.class);
                 List<Target> targets = new ArrayList<>();
                 targets.add(new Target("none", null, launcherOrigin, bare));
                 for (ArmorSetups.Setup set : sets) {
+                    List<LimbType> covered = WoundModel.covered(set);
                     Map<LimbType, WoundAgg> worn = new EnumMap<>(LimbType.class);
-                    for (LimbType limb : LimbType.VALUES) {
-                        if (set.covers().stream().anyMatch(sl -> WoundModel.limbsOf(sl).contains(limb))) {
-                            worn.put(limb, pPerf > 0.0 ? WoundAgg.run(level, victim, set.stack(), set.slot(), limb, p,
-                                    vel, damage, l.damageScale(), samples, seed, params, cache) : null);
-                        }
+                    if (pPerf > 0.0) {
+                        worn.putAll(WoundAgg.runLimbs(level, victim, set.stack(), set.slot(), covered, p, vel, damage,
+                                l.damageScale(), samples, seed, params, cache));
+                    } else {
+                        covered.forEach(limb -> worn.put(limb, null));
                     }
                     if (!worn.isEmpty()) {
                         targets.add(new Target(set.label(), set, set.dev() ? LabContents.DEV_ORIGIN : launcherOrigin,
@@ -199,39 +197,18 @@ public final class ChainProducer implements LabProducer {
     private static void all(LabSink sink, LabLauncher l, KineticPreset p, LabFlight.Sample s, double moa, Cover c, Target t,
                             Map<LimbType, WoundAgg> bare, HitZones.Dist dist, int st, int ai, double pPerf,
                             double pRic, double pStop, double exit, double damage) {
-        double hit = 0.0;
-        double major = 0.0;
-        double fracture = 0.0;
-        double internal = 0.0;
-        double pi = 0.0;
-        double pd = 0.0;
-        double ti = 0.0;
-        double td = 0.0;
-        int n = 0;
-        for (LimbType limb : LimbType.VALUES) {
-            double w = dist.part(limb.part());
-            WoundAgg a = t.worn().containsKey(limb) ? t.worn().get(limb) : bare.get(limb);
-            hit += w;
-            if (a == null) {
-                continue;
-            }
-            major += w * a.p(a.major);
-            fracture += w * a.p(a.fractures);
-            internal += w * a.p(a.internals);
-            double wi = w * a.p(a.incapN);
-            double wd = w * a.p(a.deathN);
-            pi += wi;
-            pd += wd;
-            ti += a.incapN == 0 ? 0.0 : wi * a.mean(a.incapSum, a.incapN);
-            td += a.deathN == 0 ? 0.0 : wd * a.mean(a.deathSum, a.deathN);
-            n += a.n;
-        }
+        WoundAgg.Mix m = WoundAgg.mix(List.of(LimbType.VALUES),
+                limb -> t.worn().containsKey(limb) ? t.worn().get(limb) : bare.get(limb),
+                limb -> dist.part(limb.part()));
+        double hit = m.hit();
+        double pi = m.pi();
+        double pd = m.pd();
         boolean wounds = pPerf > 0.0 && hit > 0.0;
         sink.row(l.id(), p.id().toString(), t.origin(), s.range(), moa, c.block(), c.thickness(), c.angle(), t.label(),
                 "all", HitZones.STANCES[st], HitZones.AIMS[ai], s.speed(), hit, pPerf, pRic, pStop, exit,
-                damage * l.damageScale(), null, null, wounds ? major / hit : null, wounds ? fracture / hit : null,
-                wounds ? internal / hit : null, null, null, null, wounds ? pi / hit : null,
-                wounds && pi > 0.0 ? ti / pi : null, wounds ? pd / hit : null, wounds && pd > 0.0 ? td / pd : null,
-                pPerf * pi, pPerf * pd, n);
+                damage * l.damageScale(), null, null, wounds ? m.major() / hit : null, wounds ? m.fracture() / hit : null,
+                wounds ? m.internal() / hit : null, null, null, null, wounds ? pi / hit : null,
+                wounds && pi > 0.0 ? m.ti() / pi : null, wounds ? pd / hit : null, wounds && pd > 0.0 ? m.td() / pd : null,
+                pPerf * pi, pPerf * pd, m.n());
     }
 }

@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.TreeMap;
 import com.warfactory.medical.substance.SubstanceContent;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -24,7 +25,7 @@ class TreatmentHandKindTest {
     @Test
     void everyRegisteredItemMapsOrIsDeliberatelyVanilla() {
         Map<String, TreatmentHandKind> actual = new TreeMap<>();
-        java.util.stream.Stream.concat(TreatmentContent.ITEMS.stream(), SubstanceContent.ITEMS.stream())
+        Stream.concat(TreatmentContent.ITEMS.stream(), SubstanceContent.ITEMS.stream())
                 .forEach(e -> actual.put(e.getId().getPath(), TreatmentHandKind.of(e.getId())));
         Map<String, TreatmentHandKind> expected = new TreeMap<>(Map.of(
                 "bandage", TreatmentHandKind.BANDAGE, "splint", TreatmentHandKind.BANDAGE,

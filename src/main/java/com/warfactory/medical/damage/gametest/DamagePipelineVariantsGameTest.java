@@ -25,6 +25,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 import com.warfactory.medical.body.gametest.TestBodies;
+import net.minecraft.world.entity.Entity;
 
 /**
  * The damage pipeline for everything that is not a bullet.
@@ -48,7 +49,7 @@ public class DamagePipelineVariantsGameTest {
     }
 
     private static DamageSource source(GameTestHelper helper, ResourceKey<DamageType> key,
-                                       net.minecraft.world.entity.Entity attacker) {
+                                       Entity attacker) {
         Holder<DamageType> type = helper.getLevel().registryAccess()
                 .lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(key);
         return new DamageSource(type, attacker, attacker);

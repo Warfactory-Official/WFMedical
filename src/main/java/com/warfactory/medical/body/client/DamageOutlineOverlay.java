@@ -63,7 +63,7 @@ public final class DamageOutlineOverlay implements LayeredDraw.Layer {
         int screenW = graphics.guiWidth();
         int screenH = graphics.guiHeight();
         float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
-        if (!com.warfactory.medical.body.client.MedicalDebug.screenEffectsEnabled()) {
+        if (!MedicalDebug.screenEffectsEnabled()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();

@@ -5,6 +5,7 @@ import com.warfactory.medical.body.limb.LimbType;
 import com.warfactory.medical.body.network.MedicalSyncPacket.LimbSummary;
 import java.util.*;
 import com.warfactory.medical.body.network.MedicalSyncPacket;
+import java.util.List;
 
 public final class LimbColors {
 
@@ -54,6 +55,6 @@ public final class LimbColors {
                 }
             }
         }
-        return new LimbSummary(limb, 1.0F, 0.0F, 0.0F, false, java.util.List.of());
+        return new LimbSummary(limb, 1.0F, 0.0F, 0.0F, false, List.of());
     }
 }

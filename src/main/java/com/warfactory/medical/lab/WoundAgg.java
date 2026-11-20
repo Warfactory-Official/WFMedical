@@ -11,9 +11,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 /** Seeded samples of {@link WoundModel#hit} folded into the table's measures. */
 final class WoundAgg {
@@ -44,6 +48,53 @@ final class WoundAgg {
                     cache));
         }
         return a;
+    }
+
+    static Map<LimbType, WoundAgg> runLimbs(ServerLevel level, FakePlayer victim, @Nullable ItemStack armor,
+                                            EquipmentSlot slot, Collection<LimbType> limbs, KineticPreset p, Vec3 vel,
+                                            double damage, double scale, int samples, long seed,
+                                            PhysiologyParams params, Map<String, WoundModel.Sim> cache) {
+        Map<LimbType, WoundAgg> out = new EnumMap<>(LimbType.class);
+        for (LimbType limb : limbs) {
+            out.put(limb, run(level, victim, armor, slot, limb, p, vel, damage, scale, samples, seed, params, cache));
+        }
+        return out;
+    }
+
+    /** Part-weighted sums over {@code limbs}; a null answer adds weight to {@code hit} only. */
+    record Mix(double hit, double major, double fracture, double internal, double pi, double ti, double pd, double td,
+               int n) {
+    }
+
+    static Mix mix(Collection<LimbType> limbs, Function<LimbType, WoundAgg> answer, ToDoubleFunction<LimbType> weight) {
+        double hit = 0.0;
+        double major = 0.0;
+        double fracture = 0.0;
+        double internal = 0.0;
+        double pi = 0.0;
+        double pd = 0.0;
+        double ti = 0.0;
+        double td = 0.0;
+        int n = 0;
+        for (LimbType limb : limbs) {
+            double w = weight.applyAsDouble(limb);
+            WoundAgg a = answer.apply(limb);
+            hit += w;
+            if (a == null) {
+                continue;
+            }
+            major += w * a.p(a.major);
+            fracture += w * a.p(a.fractures);
+            internal += w * a.p(a.internals);
+            double wi = w * a.p(a.incapN);
+            double wd = w * a.p(a.deathN);
+            pi += wi;
+            pd += wd;
+            ti += a.incapN == 0 ? 0.0 : wi * a.mean(a.incapSum, a.incapN);
+            td += a.deathN == 0 ? 0.0 : wd * a.mean(a.deathSum, a.deathN);
+            n += a.n;
+        }
+        return new Mix(hit, major, fracture, internal, pi, ti, pd, td, n);
     }
 
     private void add(WoundModel.Outcome o) {
@@ -81,7 +132,7 @@ final class WoundAgg {
 
     String armorMode() {
         return armor.entrySet().stream().max(Map.Entry.comparingByValue()).map(e -> e.getKey().name()
-                .toLowerCase(java.util.Locale.ROOT)).orElse(null);
+                .toLowerCase(Locale.ROOT)).orElse(null);
     }
 
     String woundMode() {

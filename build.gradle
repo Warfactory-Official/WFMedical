@@ -255,6 +255,7 @@ repositories {
 
 configurations.all {
     resolutionStrategy.cacheChangingModulesFor(0, 'seconds')
+    resolutionStrategy.cacheDynamicVersionsFor(0, 'seconds')
 }
 
 configurations {
@@ -278,7 +279,7 @@ dependencies {
     // wfweight: no API use; on dev runs so wflib compat.wfweight bridges load.
     localRuntime "warfactory.ultimateweight:wfweight-1.21.1-neoforge:1.0.0-SNAPSHOT@jar" // shaded (snakeyaml); module runtime variant = -dev jar without it
     // wflib's CLIENT deps (GemRender, Flywheel inside) => off every run classpath; staged for mc-harness clients.
-    clientRunMods "com.wf.gemrender:gemrender-1.21.1:${gemrender_version}-SNAPSHOT"
+    clientRunMods "com.wf.gemrender:gemrender-1.21.1:[${gemrender_version}-SNAPSHOT,1)"
 }
 
 def stageClientMods = tasks.register('stageClientMods', Sync) {

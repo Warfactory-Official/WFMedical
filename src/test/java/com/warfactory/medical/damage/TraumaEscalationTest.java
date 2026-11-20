@@ -4,6 +4,7 @@ import com.warfactory.medical.body.limb.Limb;
 import com.warfactory.medical.body.limb.LimbType;
 import com.warfactory.medical.body.trauma.Trauma;
 import com.warfactory.medical.body.trauma.TraumaCategory;
+import com.warfactory.medical.body.trauma.TraumaType;
 import com.warfactory.medical.body.trauma.TraumaTypes;
 import com.warfactory.medical.support.Fixtures;
 import org.junit.jupiter.api.BeforeEach;
@@ -120,7 +121,7 @@ class TraumaEscalationTest {
     @Test
     void punctureLoadCountsTowardsTheLacerationFamily() {
         // A minor puncture and a minor cut are the same "open wound" family for escalation purposes.
-        registry.register(com.warfactory.medical.body.trauma.TraumaType
+        registry.register(TraumaType
                 .builder("small_puncture", TraumaCategory.PUNCTURE).major(false).build());
         add("small_puncture", 0.6F);
         add("laceration_small", 0.6F);

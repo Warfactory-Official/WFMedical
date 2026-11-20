@@ -1,6 +1,7 @@
 package com.warfactory.medical.body.client;
 
 import com.warfactory.medical.body.api.MedicalState;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -53,7 +54,7 @@ public final class BodyClientEvents {
         }
     }
 
-    public static void drain(net.minecraft.client.KeyMapping key) {
+    public static void drain(KeyMapping key) {
         while (key.consumeClick()) {
         }
     }

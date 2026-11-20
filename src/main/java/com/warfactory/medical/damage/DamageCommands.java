@@ -29,6 +29,10 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
 import com.warfactory.medical.body.BodyHooks;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.function.IntToDoubleFunction;
+import net.neoforged.fml.loading.FMLPaths;
 import static com.warfactory.medical.body.MedicalCommands.*;
 
 /** {@code /wfmedical} hittest, rig, hitbox, reaction (debug: play a stagger on a player). */
@@ -421,7 +425,7 @@ public final class DamageCommands {
                         deltas.append(' ').append(f.lower()).append('=').append(d >= 0 ? "+" : "").append(num(d));
                     }
                 }
-                sb.append("\n   ").append(String.format(java.util.Locale.ROOT, "%-10s", lt.name()))
+                sb.append("\n   ").append(String.format(Locale.ROOT, "%-10s", lt.name()))
                         .append(" o=(").append(num(eff[0])).append(", ").append(num(eff[1])).append(", ").append(num(eff[2])).append(")")
                         .append(" s=(").append(num(eff[3])).append(", ").append(num(eff[4])).append(", ").append(num(eff[5])).append(")")
                         .append(" p=(").append(num(eff[6])).append(", ").append(num(eff[7])).append(", ").append(num(eff[8])).append(")")
@@ -556,9 +560,9 @@ public final class DamageCommands {
 
     private static int cmdHitboxExportFile(CommandSourceStack src) {
         RigSpec spec = RigSpecIO.effectiveSpec();
-        java.nio.file.Path file;
+        Path file;
         try {
-            file = RigSpecIO.write(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get(), spec);
+            file = RigSpecIO.write(FMLPaths.CONFIGDIR.get(), spec);
         } catch (Exception e) {
             src.sendFailure(Component.literal("[wfmedical] hitbox export file FAILED: " + e.getMessage()));
             return 0;
@@ -579,7 +583,7 @@ public final class DamageCommands {
         return 1;
     }
 
-    private static void appendRow(StringBuilder sb, java.util.function.IntToDoubleFunction cell) {
+    private static void appendRow(StringBuilder sb, IntToDoubleFunction cell) {
         for (int i = 0; i < RigTuning.FIELDS; i++) {
             if (i > 0) {
                 sb.append(", ");

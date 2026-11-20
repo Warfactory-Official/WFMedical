@@ -20,6 +20,8 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.scores.Team;
 
 /**
  * Shared fixtures for the in-world suite. Not a {@code @GameTestHolder}, so the scanner ignores it.
@@ -58,12 +60,12 @@ public final class TestBodies {
          * gates in front of the mod, and a test that skips them stops resembling a fight between players.
          */
         @Override
-        public boolean canHarmPlayer(net.minecraft.world.entity.player.Player other) {
+        public boolean canHarmPlayer(Player other) {
             MinecraftServer server = getServer();
             if (server == null || !server.isPvpAllowed()) {
                 return false;
             }
-            net.minecraft.world.scores.Team team = getTeam();
+            Team team = getTeam();
             return team == null || !team.isAlliedTo(other.getTeam()) || team.isAllowFriendlyFire();
         }
     }

@@ -1,5 +1,6 @@
 package com.warfactory.medical.damage;
 
+import com.norwood.ahf.hit.HitCategory;
 import com.warfactory.medical.support.TestConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.world.damagesource.DamageEffects;
@@ -161,6 +162,6 @@ class DamageClassifierTest {
         for (DamageCategory c : DamageCategory.values()) {
             assertEquals(c.name(), c.hitCategory().name());
         }
-        assertEquals(DamageCategory.values().length, com.norwood.ahf.hit.HitCategory.values().length);
+        assertEquals(DamageCategory.values().length, HitCategory.values().length);
     }
 }

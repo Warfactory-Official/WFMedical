@@ -199,7 +199,7 @@ public final class MedicalEngine {
     private static void advanceStress(ServerPlayer player, MedicalProfile profile, int interval, long nowTick) {
         BlockPos head = BlockPos.containing(player.getEyePosition());
         stepStress(profile, player.level().getMaxLocalRawBrightness(head), interval, nowTick,
-                MedicalConfig.stressParams(), com.warfactory.medical.body.PsyProtection.pass(player));
+                MedicalConfig.stressParams(), PsyProtection.pass(player));
     }
 
     /** {@code package-private} for the unit suite. */

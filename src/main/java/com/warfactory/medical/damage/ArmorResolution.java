@@ -3,6 +3,7 @@ package com.warfactory.medical.damage;
 import com.warfactory.medical.WFMedical;
 import com.warfactory.medical.body.limb.LimbType;
 import com.wf.wflib.armor.api.ArmorResult;
+import java.util.Locale;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +24,7 @@ public final class ArmorResolution {
     public static ArmorResult resolve(LivingEntity victim, LimbType limb, DamageSource source, float amount,
                                       boolean applyWear) {
         return com.wf.wflib.armor.api.ArmorResolution.resolveSlot(victim, slotFor(limb),
-                limb.name().toLowerCase(java.util.Locale.ROOT), source, amount, applyWear);
+                limb.name().toLowerCase(Locale.ROOT), source, amount, applyWear);
     }
 
     /** Arms sit behind the chestplate (vanilla slot layout). */

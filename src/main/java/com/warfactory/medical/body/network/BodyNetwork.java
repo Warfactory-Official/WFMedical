@@ -3,6 +3,7 @@ package com.warfactory.medical.body.network;
 import com.warfactory.medical.WFMedical;
 import com.warfactory.medical.body.MedicalConfig;
 import com.warfactory.medical.body.MedicalProfile;
+import java.util.Locale;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -84,10 +85,10 @@ public final class BodyNetwork {
             }
             sb.append(s.limb()).append('=').append(Math.round(s.healthPercent() * 100.0F)).append('%');
             if (s.bleeding() > 0.0F) {
-                sb.append(",bleed").append(String.format(java.util.Locale.ROOT, "%.2f", s.bleeding()));
+                sb.append(",bleed").append(String.format(Locale.ROOT, "%.2f", s.bleeding()));
             }
             if (s.pain() > 0.0F) {
-                sb.append(",pain").append(String.format(java.util.Locale.ROOT, "%.2f", s.pain()));
+                sb.append(",pain").append(String.format(Locale.ROOT, "%.2f", s.pain()));
             }
             if (s.fracture()) {
                 sb.append(",fx");

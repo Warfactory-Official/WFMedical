@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import com.warfactory.medical.body.gametest.TestBodies;
+import com.warfactory.medical.substance.SubstanceContent;
 
 /** {@link MedicalPoses}: a running treatment poses the server rig from its set; done => vanilla again. */
 @GameTestHolder(WFMedical.MOD_ID)
@@ -45,7 +46,7 @@ public class TreatmentPoseGameTest {
 
     @GameTest(templateNamespace = WFMedical.MOD_ID, template = "empty")
     public void injectorsInjectOralsDoNot(GameTestHelper helper) {
-        helper.assertTrue(kind(com.warfactory.medical.substance.SubstanceContent.MORPHINE_SYRINGE.get()) == MedicalPoses.Kind.MEDKIT, "syringe");
+        helper.assertTrue(kind(SubstanceContent.MORPHINE_SYRINGE.get()) == MedicalPoses.Kind.MEDKIT, "syringe");
         helper.assertTrue(kind(TreatmentContent.MEDKIT.get()) == MedicalPoses.Kind.MEDKIT, "medkit");
         helper.assertTrue(kind(TreatmentContent.SPLINT.get()) == MedicalPoses.Kind.BANDAGE, "splint");
         helper.assertTrue(kind(TreatmentContent.PAINKILLERS.get()) == MedicalPoses.Kind.NONE, "painkillers");

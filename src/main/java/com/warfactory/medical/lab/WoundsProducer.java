@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Round x launcher x range x garment (+ inserts) x limb: real {@code DamageEvents.resolveHit} on a seeded victim, then
@@ -99,7 +100,7 @@ public final class WoundsProducer implements LabProducer {
 
     static void row(LabSink sink, ServerLevel level, FakePlayer victim, LabLauncher l, KineticPreset p,
                     String launcherOrigin, LabFlight.Sample s, String armor, String armorOrigin,
-                    net.minecraft.world.item.ItemStack stack, EquipmentSlot slot, LimbType limb, Vec3 vel,
+                    ItemStack stack, EquipmentSlot slot, LimbType limb, Vec3 vel,
                     double damage, int samples, long seed, PhysiologyParams params,
                     Map<String, WoundModel.Sim> cache) {
         WoundAgg a = WoundAgg.run(level, victim, stack, slot, limb, p, vel, damage, l.damageScale(), samples, seed,

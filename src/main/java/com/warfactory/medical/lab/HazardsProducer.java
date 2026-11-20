@@ -33,6 +33,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Damaging hazards on a player body over an exposure: one real {@code DamageEvents.resolveHit} per hit interval (limb
@@ -90,7 +91,7 @@ public final class HazardsProducer implements LabProducer {
         long seed = ctx.seed();
         double[][] sheltered = LabShelters.shield(level, shelters, cells, c -> c.hazard().kind(),
                 c -> c.hazard().damage() * c.intensity());
-        List<Integer> ix = java.util.stream.IntStream.range(0, cells.size()).boxed().toList();
+        List<Integer> ix = IntStream.range(0, cells.size()).boxed().toList();
         LabRows.eachWithVictim(ctx.executor(), level, ix, (i, victim) ->
                 cell(level, cells.get(i), sets, durations, shelters, sheltered[i], samples, seed, params, sink, victim));
     }

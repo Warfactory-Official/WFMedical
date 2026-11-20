@@ -5,8 +5,11 @@ import com.warfactory.medical.body.MedicalProfile;
 import com.warfactory.medical.body.gametest.TestBodies;
 import com.warfactory.medical.body.limb.LimbType;
 import com.wf.wflib.armor.api.ArmorSetups;
+import com.google.gson.JsonObject;
 import com.wf.wflib.damage.api.Threat;
 import com.wf.wflib.labs.api.LabContext;
+import com.wf.wflib.labs.api.ScenarioStage;
+import com.wf.wflib.labs.api.ScenarioState;
 import com.wf.wflib.round.api.KineticPreset;
 import com.wf.wflib.round.api.KineticPresets;
 import com.wf.wflib.round.api.RoundDamageSource;
@@ -69,5 +72,51 @@ public class LabGameTest {
             helper.assertTrue(live.equals(row[13]), c + ": live " + live + ", lab " + row[13]);
         }
         helper.succeed();
+    }
+
+    @GameTest(templateNamespace = WFMedical.MOD_ID, template = TEMPLATE, batch = "wfmedical_labs", timeoutTicks = 600)
+    public static void bodyStageArmourNeverWorse(GameTestHelper helper) {
+        String round = "wflib:7.62x51/ball";
+        KineticPreset p = KineticPresets.get(ResourceLocation.parse(round));
+        LabContext ctx = LabContext.of(helper.getLevel(), new double[]{10.0}, id -> id.equals(round),
+                Map.of("hit_samples", "400"));
+        ScenarioState in = new ScenarioState("wflib:7.62x51/ball", round, p, 800.0, 1.0, 100.0);
+        BodyStage stage = new BodyStage();
+        ScenarioStage.Result bare = stage.apply(ctx, in, spec("arm", "none"));
+        ScenarioStage.Result worn = stage.apply(ctx, in, spec("arm", "wflib:plate_carrier"));
+        ScenarioStage.Result still = stage.apply(ctx, in.next(0.0, 1.0), spec("arm", "none"));
+        helper.assertTrue(bare.speedOut() == 0.0 && bare.pPass() == 1.0, "terminal: " + bare);
+        double dBare = ((Number) bare.detail().get("p_major_trauma")).doubleValue()
+                + ((Number) bare.detail().get("p_fracture")).doubleValue();
+        double dWorn = ((Number) worn.detail().get("p_major_trauma")).doubleValue()
+                + ((Number) worn.detail().get("p_fracture")).doubleValue();
+        helper.assertTrue(dWorn <= dBare, "armour worse: " + worn.detail() + " vs " + bare.detail());
+        helper.assertTrue(((Number) worn.detail().get("p_incapacitated")).doubleValue()
+                <= ((Number) bare.detail().get("p_incapacitated")).doubleValue(), "armour incap worse");
+        helper.assertTrue(((Number) bare.detail().get("p_hit")).doubleValue() > 0.0, "no arm hits: " + bare.detail());
+        helper.assertTrue(still.verdict().equals("NO_WOUND") && ((Number) still.detail().get("p_dead")).doubleValue() == 0.0
+                && ((Number) still.detail().get("p_major_trauma")).doubleValue() == 0.0, "speed 0 wounded: " + still);
+        try {
+            stage.apply(ctx, in, spec("elbow", "none"));
+            helper.fail("unknown limb accepted");
+        } catch (IllegalArgumentException expected) {
+        }
+        JsonObject extra = spec("arm", "none");
+        extra.addProperty("bogus", 1);
+        try {
+            stage.apply(ctx, in, extra);
+            helper.fail("unknown key accepted");
+        } catch (IllegalArgumentException expected) {
+        }
+        helper.succeed();
+    }
+
+    private static JsonObject spec(String limb, String armor) {
+        JsonObject o = new JsonObject();
+        o.addProperty("limb", limb);
+        o.addProperty("armor", armor);
+        o.addProperty("samples", 4);
+        o.addProperty("bearing", 90);
+        return o;
     }
 }

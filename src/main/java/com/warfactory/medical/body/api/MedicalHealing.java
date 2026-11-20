@@ -4,6 +4,10 @@ import com.warfactory.medical.body.attachment.IMedicalData;
 import com.warfactory.medical.body.attachment.MedicalAttachments;
 import com.warfactory.medical.body.MedicalProfile;
 import com.warfactory.medical.body.MedicalEngine;
+import com.warfactory.medical.body.limb.LimbType;
+import com.warfactory.medical.body.trauma.Trauma;
+import com.warfactory.medical.body.trauma.TraumaType;
+import com.warfactory.medical.body.trauma.TraumaTypes;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -60,22 +64,22 @@ public final class MedicalHealing {
             player.hurt(player.damageSources().starve(), hp);
             return;
         }
-        com.warfactory.medical.body.trauma.TraumaType type =
-                com.warfactory.medical.body.trauma.TraumaTypes.LIVE.get(DRAIN_TRAUMA);
+        TraumaType type =
+                TraumaTypes.LIVE.get(DRAIN_TRAUMA);
         if (type == null || type.getHealthReductionPerSeverity() <= 0.0F) {
             return;
         }
         MedicalProfile profile = data.getProfile();
-        var limb = profile.limb(com.warfactory.medical.body.limb.LimbType.TORSO);
+        var limb = profile.limb(LimbType.TORSO);
         float add = hp / type.getHealthReductionPerSeverity();
-        com.warfactory.medical.body.trauma.Trauma existing = limb.getTraumas().stream()
+        Trauma existing = limb.getTraumas().stream()
                 .filter(t -> t.getType() == type).findFirst().orElse(null);
         if (existing != null) {
             existing.setSeverity(Math.min(type.getMaxSeverity(), existing.getSeverity() + add));
             limb.markDirty();
         } else {
-            profile.addTrauma(com.warfactory.medical.body.limb.LimbType.TORSO,
-                    new com.warfactory.medical.body.trauma.Trauma(type, com.warfactory.medical.body.limb.LimbType.TORSO,
+            profile.addTrauma(LimbType.TORSO,
+                    new Trauma(type, LimbType.TORSO,
                             Math.min(type.getMaxSeverity(), add), player.level().getGameTime()));
         }
         profile.markDirty();

@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Collection;
@@ -111,7 +112,7 @@ final class HitZones {
             if (t.isEmpty()) {
                 continue;
             }
-            int i = java.util.Arrays.asList(names).indexOf(t);
+            int i = Arrays.asList(names).indexOf(t);
             if (i < 0) {
                 throw new IllegalArgumentException(what + " " + t + ": one of " + String.join(",", names));
             }

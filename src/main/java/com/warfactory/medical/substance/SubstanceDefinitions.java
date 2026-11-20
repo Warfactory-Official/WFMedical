@@ -1,6 +1,7 @@
 package com.warfactory.medical.substance;
 
 import com.electronwill.nightconfig.core.Config;
+import com.warfactory.medical.body.MedicalDefinitions;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Path;
@@ -18,7 +19,7 @@ public final class SubstanceDefinitions {
     }
 
     public static List<Substance> load(Path configDir) {
-        return com.warfactory.medical.body.MedicalDefinitions.load(configDir, "substance", SubstanceDefinitions::read,
+        return MedicalDefinitions.load(configDir, "substance", SubstanceDefinitions::read,
                 List::isEmpty, SubstanceDefinitions::defaultSubstances);
     }
 

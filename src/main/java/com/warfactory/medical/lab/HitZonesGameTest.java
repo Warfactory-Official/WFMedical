@@ -24,6 +24,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicIntegerArray;
 import java.util.function.Consumer;
 
@@ -112,7 +113,7 @@ public class HitZonesGameTest {
         int st = List.of(HitZones.STANCES).indexOf(c.stance());
         double moa = (c.inaccuracy() + p.dispersion()) * 60.0;
         HitZones.Body[][] lab = HitZones.bodies(level, List.of(st), new int[]{c.tick()});
-        HitZones.Field f = HitZones.solve(java.util.concurrent.ForkJoinPool.commonPool(), lab,
+        HitZones.Field f = HitZones.solve(ForkJoinPool.commonPool(), lab,
                 List.of(new HitZones.Cell(moa, c.range())), List.of(st), List.of(c.aim()), List.of(0.0), LAB_SAMPLES,
                 20261104L);
         HitZones.Dist d = f.get(moa, c.range(), st, c.aim(), 0);

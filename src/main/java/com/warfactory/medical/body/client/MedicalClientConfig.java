@@ -1,5 +1,6 @@
 package com.warfactory.medical.body.client;
 
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class MedicalClientConfig {
@@ -59,7 +60,7 @@ public final class MedicalClientConfig {
     private MedicalClientConfig() {
     }
 
-    public static void onConfig(net.neoforged.fml.event.config.ModConfigEvent event) {
+    public static void onConfig(ModConfigEvent event) {
         if (event.getConfig().getSpec() == SPEC) {
             current = new Values(DAMAGE_OUTLINE_ENABLED.get(), DAMAGE_OUTLINE_ANCHOR.get(), DAMAGE_OUTLINE_OFFSET_X.get(),
                     DAMAGE_OUTLINE_OFFSET_Y.get(), DAMAGE_OUTLINE_SCALE.get().floatValue(),

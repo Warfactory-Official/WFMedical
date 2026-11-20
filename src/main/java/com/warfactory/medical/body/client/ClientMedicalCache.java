@@ -7,6 +7,7 @@ import com.warfactory.medical.body.HealthState;
 import com.warfactory.medical.body.limb.LimbType;
 import com.warfactory.medical.body.network.MedicalDeltaPacket;
 import com.warfactory.medical.body.network.MedicalSyncPacket;
+import java.util.Locale;
 
 public final class ClientMedicalCache {
 
@@ -65,10 +66,10 @@ public final class ClientMedicalCache {
                 }
                 sb.append(s.limb()).append('=').append(Math.round(s.healthPercent() * 100.0F)).append('%');
                 if (s.bleeding() > 0.0F) {
-                    sb.append(",bleed").append(String.format(java.util.Locale.ROOT, "%.2f", s.bleeding()));
+                    sb.append(",bleed").append(String.format(Locale.ROOT, "%.2f", s.bleeding()));
                 }
                 if (s.pain() > 0.0F) {
-                    sb.append(",pain").append(String.format(java.util.Locale.ROOT, "%.2f", s.pain()));
+                    sb.append(",pain").append(String.format(Locale.ROOT, "%.2f", s.pain()));
                 }
                 if (s.fracture()) {
                     sb.append(",fx");

@@ -9,6 +9,7 @@ import com.warfactory.medical.body.limb.LimbType;
 import com.warfactory.medical.body.trauma.Trauma;
 import com.warfactory.medical.body.trauma.TraumaResponse;
 import com.warfactory.medical.body.trauma.TreatmentAction;
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class TreatmentService {
@@ -205,7 +206,7 @@ public final class TreatmentService {
                 continue;
             }
             Limb limb = profile.limb(lt);
-            java.util.List<Trauma> traumas = limb.getTraumas();
+            List<Trauma> traumas = limb.getTraumas();
             for (int i = 0; i < traumas.size(); i++) {
                 Trauma t = traumas.get(i);
                 if (!treatment.appliesTo(t.getType().getCategory())) {

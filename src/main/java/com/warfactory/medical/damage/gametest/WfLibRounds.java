@@ -13,6 +13,8 @@ import com.wf.wflib.round.api.Rounds;
 import com.wf.wflib.smoking.api.event.CigaretteSmokedEvent;
 import com.wf.wflib.warhead.api.Warheads;
 import com.warfactory.medical.WFMedical;
+import com.wf.wflib.anomaly.api.event.PsyExposureEvent;
+import com.wf.wflib.artifact.api.Artifacts;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -79,13 +81,13 @@ public final class WfLibRounds {
 
     /** What worn artefacts do once a second: WFLib's healer (negative drains) and clotter (negative thins). */
     public static void artifactTick(ServerPlayer player, float hp, float bleedingPerSecond) {
-        com.wf.wflib.artifact.api.Artifacts.HEALER.get().accept(player, hp);
-        com.wf.wflib.artifact.api.Artifacts.CLOTTER.get().accept(player, bleedingPerSecond);
+        Artifacts.HEALER.get().accept(player, hp);
+        Artifacts.CLOTTER.get().accept(player, bleedingPerSecond);
     }
 
     /** WFLib psy (an anomaly's telepatic hit) at {@code player}; whether something took it. */
     public static boolean psy(ServerPlayer player, float units) {
-        return NeoForge.EVENT_BUS.post(new com.wf.wflib.anomaly.api.event.PsyExposureEvent(player, units)).handled();
+        return NeoForge.EVENT_BUS.post(new PsyExposureEvent(player, units)).handled();
     }
 
     /** {@code player} smoked a cigarette to the end. */

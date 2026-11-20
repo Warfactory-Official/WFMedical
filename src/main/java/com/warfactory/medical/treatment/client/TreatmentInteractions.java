@@ -1,5 +1,6 @@
 package com.warfactory.medical.treatment.client;
 
+import com.warfactory.medical.body.BodyHooks;
 import com.warfactory.medical.body.api.MedicalState;
 import com.warfactory.medical.body.MedicalConfig;
 import com.warfactory.medical.body.limb.LimbStatus;
@@ -201,7 +202,7 @@ public final class TreatmentInteractions {
 
     private static boolean isTargetable(LivingEntity entity) {
         return entity instanceof Player
-                || com.warfactory.medical.body.BodyHooks.PERSISTENT_BODY.get().test(entity);
+                || BodyHooks.PERSISTENT_BODY.get().test(entity);
     }
 
     private static Entity target(Entity entity) {

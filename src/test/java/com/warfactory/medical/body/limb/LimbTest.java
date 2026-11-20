@@ -1,6 +1,7 @@
 package com.warfactory.medical.body.limb;
 
 import com.warfactory.medical.body.trauma.Trauma;
+import com.warfactory.medical.body.trauma.TraumaCategory;
 import com.warfactory.medical.body.trauma.TraumaTypes;
 import com.warfactory.medical.body.trauma.TraumaType;
 import com.warfactory.medical.support.Fixtures;
@@ -278,7 +279,7 @@ class LimbTest {
         @Test
         void aTraumaWhoseTypeNoLongerExistsIsDroppedNotFatal() {
             TraumaType gone = TraumaType.builder("mod_removed_wound",
-                    com.warfactory.medical.body.trauma.TraumaCategory.LACERATION).build();
+                    TraumaCategory.LACERATION).build();
             limb.addTrauma(new Trauma(gone, LimbType.LEFT_LEG, 0.5F, 0L));
             limb.addTrauma(trauma("bruise", 0.3F));
 

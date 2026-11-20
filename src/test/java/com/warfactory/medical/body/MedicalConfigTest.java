@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import com.warfactory.medical.damage.DamageConfig;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -104,7 +105,7 @@ class MedicalConfigTest {
         @Test
         void aConfiguredOverrideIsParsedCaseInsensitivelyOnTheCategory() {
             Object prev = TestConfig.set("compat.damageSourceCategories",
-                    java.util.List.of("mymod:railgun=ballistic", "mymod:acid=CHEMICAL", "broken", "=x", "y="));
+                    List.of("mymod:railgun=ballistic", "mymod:acid=CHEMICAL", "broken", "=x", "y="));
             try {
                 assertEquals(DamageCategory.BALLISTIC, DamageConfig.damageSourceCategory("mymod:railgun"));
                 assertEquals(DamageCategory.CHEMICAL, DamageConfig.damageSourceCategory("mymod:acid"));

@@ -17,6 +17,7 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import com.warfactory.medical.body.gametest.TestBodies;
+import net.minecraft.tags.DamageTypeTags;
 
 /**
  * The tag-driven half of damage classification, against the real damage-type registry.
@@ -55,7 +56,7 @@ public class DamageClassifierGameTest {
         if (fall.typeHolder().unwrapKey().isEmpty()) {
             helper.fail("the damage source is not registry-backed, so no tag can match");
         }
-        if (!fall.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+        if (!fall.is(DamageTypeTags.IS_FALL)) {
             helper.fail("minecraft:fall is not in the is_fall tag -- the datapack is not loaded");
         }
         helper.succeed();

@@ -1,6 +1,11 @@
 package com.warfactory.medical.body;
 
 import com.warfactory.medical.body.limb.LimbType;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class MedicalConfig {
@@ -74,11 +79,11 @@ public final class MedicalConfig {
     private static final ModConfigSpec.IntValue CLOTTING_AGENT_DURATION_TICKS;
     private static final ModConfigSpec.IntValue DEATH_ATTRIBUTION_WINDOW_TICKS;
     private static final ModConfigSpec.DoubleValue TREAT_REACH_BLOCKS;
-    private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> TREAT_SELF_ONLY_OVERRIDES;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> TREAT_SELF_ONLY_OVERRIDES;
     private static final ModConfigSpec.BooleanValue LOG_MEDICAL_SYNC;
     private static final ModConfigSpec.IntValue SYNC_FULL_RESYNC_INTERVAL_TICKS;
     private static final ModConfigSpec.BooleanValue OPEN_PERSISTENCE_COMPAT;
-    private static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> DAMAGE_SOURCE_CATEGORIES;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> DAMAGE_SOURCE_CATEGORIES;
     private static final ModConfigSpec.DoubleValue BLOOD_MOVEMENT_PENALTY_LOSS_FRACTION;
     private static final ModConfigSpec.DoubleValue BLEEDING_SELF_HEAL_THRESHOLD;
     private static final ModConfigSpec.DoubleValue BLEEDING_SELF_HEAL_RATE;
@@ -717,7 +722,7 @@ public final class MedicalConfig {
                         + "to forbid treating others with a medkit. Items not listed use their built-in default: "
                         + "only ORAL medication (painkillers) is self-only by default; everything else (bandages, "
                         + "blood bags, syringes, ...) can be applied to others.")
-                .defineList("treatSelfOnlyOverrides", java.util.List.of(),
+                .defineList("treatSelfOnlyOverrides", List.of(),
                         o -> o instanceof String s && s.indexOf('=') > 0);
         OVERDOSE_LETHAL_ENABLED = b
                 .comment("If true, a severe overdose (drug load >= overdoseLethalThreshold) drains health during the overdose unconsciousness.")
@@ -797,7 +802,7 @@ public final class MedicalConfig {
                         "CHEMICAL (chemical burns), RADIATION, FALL, GENERIC. Wins over WFLib threats and the built-in guesser.",
                         "Defaults cover GregTech CEu (verified ids from GTDamageTypes): electrical shock and hot",
                         "metal/steam are burns; turbine blades cut; chemical and radiation map through.")
-                .defineList("damageSourceCategories", java.util.List.of(
+                .defineList("damageSourceCategories", List.of(
                         "gtceu:electric=FIRE",
                         "gtceu:heat=FIRE",
                         "gtceu:turbine=SLASHING",
@@ -881,11 +886,11 @@ public final class MedicalConfig {
         final int clottingAgentDurationTicks = CLOTTING_AGENT_DURATION_TICKS.get();
         final int deathAttributionWindowTicks = DEATH_ATTRIBUTION_WINDOW_TICKS.get();
         final double treatReachBlocks = TREAT_REACH_BLOCKS.get();
-        final java.util.List<? extends String> treatSelfOnlyOverrides = TREAT_SELF_ONLY_OVERRIDES.get();
+        final List<? extends String> treatSelfOnlyOverrides = TREAT_SELF_ONLY_OVERRIDES.get();
         final boolean logMedicalSync = LOG_MEDICAL_SYNC.get();
         final int syncFullResyncIntervalTicks = SYNC_FULL_RESYNC_INTERVAL_TICKS.get();
         final boolean openPersistenceCompat = OPEN_PERSISTENCE_COMPAT.get();
-        final java.util.List<? extends String> damageSourceCategories = DAMAGE_SOURCE_CATEGORIES.get();
+        final List<? extends String> damageSourceCategories = DAMAGE_SOURCE_CATEGORIES.get();
         final double bloodMovementPenaltyLossFraction = BLOOD_MOVEMENT_PENALTY_LOSS_FRACTION.get();
         final double bleedingSelfHealThreshold = BLEEDING_SELF_HEAL_THRESHOLD.get();
         final double bleedingSelfHealRate = BLEEDING_SELF_HEAL_RATE.get();
@@ -958,13 +963,13 @@ public final class MedicalConfig {
         final double wakeupBleedReference = WAKEUP_BLEED_REFERENCE.get();
         volatile Stress.Params stress;
         volatile PhysiologyParams physiology;
-        volatile java.util.Map<String, Boolean> selfOnly;
+        volatile Map<String, Boolean> selfOnly;
     }
 
     private static volatile Values current;
 
     /** Snapshot of the loaded spec; rebuilt on every {@code ModConfigEvent} of {@link #SPEC}. */
-    public static void onConfig(net.neoforged.fml.event.config.ModConfigEvent event) {
+    public static void onConfig(ModConfigEvent event) {
         if (event.getConfig().getSpec() == SPEC) {
             rebuild();
         }
@@ -1555,7 +1560,7 @@ public final class MedicalConfig {
     }
 
     /** Raw {@code damageSourceCategories} entries ({@code key=CATEGORY}). */
-    public static java.util.List<? extends String> damageSourceCategories() {
+    public static List<? extends String> damageSourceCategories() {
         return v().damageSourceCategories;
     }
 
@@ -1563,16 +1568,16 @@ public final class MedicalConfig {
      * Per-item self-only override, or null if the item is not listed (use its built-in default). Backs the
      * data-driven {@code treatSelfOnlyOverrides} config.
      */
-    public static Boolean treatSelfOnlyOverride(net.minecraft.resources.ResourceLocation id) {
+    public static Boolean treatSelfOnlyOverride(ResourceLocation id) {
         if (id == null) {
             return null;
         }
-        java.util.Map<String, Boolean> map = v().selfOnly;
+        Map<String, Boolean> map = v().selfOnly;
         return (map != null ? map : parseSelfOnly(v().treatSelfOnlyOverrides)).get(id.toString());
     }
 
-    private static java.util.Map<String, Boolean> parseSelfOnly(java.util.List<? extends String> raw) {
-        java.util.Map<String, Boolean> parsed = new java.util.HashMap<>();
+    private static Map<String, Boolean> parseSelfOnly(List<? extends String> raw) {
+        Map<String, Boolean> parsed = new HashMap<>();
         for (String entry : raw) {
             if (entry == null) {
                 continue;
@@ -1587,7 +1592,7 @@ public final class MedicalConfig {
                 parsed.put(k, Boolean.parseBoolean(v));
             }
         }
-        return java.util.Map.copyOf(parsed);
+        return Map.copyOf(parsed);
     }
 
     public static PhysiologyParams toPhysiologyParams() {

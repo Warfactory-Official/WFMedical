@@ -20,6 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import com.warfactory.medical.body.gametest.TestBodies;
+import com.warfactory.medical.substance.SubstanceContent;
+import net.minecraft.world.item.Items;
 
 /**
  * The item-use flow: holding a bandage and using it, from the network packet down to the wound.
@@ -264,7 +266,7 @@ public class MedicalActionServiceGameTest {
         ResourceLocation id = hold(v, TreatmentContent.BANDAGE.get());
         MedicalActionService.start(v, id, LimbType.TORSO, -1);
 
-        v.getInventory().setItem(0, new ItemStack(net.minecraft.world.item.Items.STONE));
+        v.getInventory().setItem(0, new ItemStack(Items.STONE));
         complete(helper, v);
 
         if (profile.hasActiveTreatment()) {
@@ -289,8 +291,8 @@ public class MedicalActionServiceGameTest {
     @GameTest(templateNamespace = WFMedical.MOD_ID, template = TEMPLATE)
     public void anOrdinaryItemIsNotATreatment(GameTestHelper helper) {
         TestBodies.Victim v = TestBodies.victim(helper);
-        hold(v, net.minecraft.world.item.Items.STONE);
-        if (MedicalActionService.start(v, idOf(net.minecraft.world.item.Items.STONE), null, -1)) {
+        hold(v, Items.STONE);
+        if (MedicalActionService.start(v, idOf(Items.STONE), null, -1)) {
             helper.fail("a stone block started a medical treatment");
         }
         if (MedicalActionService.start(v, null, null, -1)) {
@@ -380,7 +382,7 @@ public class MedicalActionServiceGameTest {
         }
         TestBodies.Victim v = TestBodies.victim(helper);
         MedicalProfile profile = TestBodies.profileOf(helper, v);
-        ResourceLocation id = hold(v, com.warfactory.medical.substance.SubstanceContent.MORPHINE_SYRINGE.get());
+        ResourceLocation id = hold(v, SubstanceContent.MORPHINE_SYRINGE.get());
 
         if (!MedicalActionService.start(v, id, null, -1)) {
             helper.fail("the syringe was refused");

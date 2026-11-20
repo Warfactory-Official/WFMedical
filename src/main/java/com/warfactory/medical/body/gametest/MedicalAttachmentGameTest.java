@@ -8,6 +8,8 @@ import com.warfactory.medical.body.limb.LimbType;
 import com.warfactory.medical.body.trauma.Trauma;
 import com.warfactory.medical.body.trauma.TraumaTypes;
 import com.warfactory.medical.body.trauma.TraumaType;
+import com.warfactory.medical.substance.Substances;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.Entity;
@@ -51,7 +53,7 @@ public class MedicalAttachmentGameTest {
                 continue;
             }
             if (MedicalAttachments.isEligible(e)) {
-                helper.fail(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type)
+                helper.fail(BuiltInRegistries.ENTITY_TYPE.getKey(type)
                         + " is eligible for medical state -- every one of these would get a per-tick "
                         + "physiology update");
             }
@@ -145,7 +147,7 @@ public class MedicalAttachmentGameTest {
                 helper.fail("the active registry is missing " + id);
             }
         }
-        if (com.warfactory.medical.substance.Substances.SUBSTANCES.values().isEmpty()) {
+        if (Substances.SUBSTANCES.values().isEmpty()) {
             helper.fail("no substances registered -- every syringe would be inert");
         }
         helper.succeed();

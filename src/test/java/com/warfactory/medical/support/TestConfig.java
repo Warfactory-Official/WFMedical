@@ -4,6 +4,9 @@ import com.electronwill.nightconfig.core.CommentedConfig;
 import com.warfactory.medical.body.MedicalConfig;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import net.neoforged.fml.config.IConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Binds {@link MedicalConfig#SPEC} to an in-memory config so the static accessors work under JUnit.
@@ -70,23 +73,23 @@ public final class TestConfig {
 
     private static CommentedConfig adoptExistingBacking() {
         try {
-            java.lang.reflect.Field f =
-                    net.neoforged.neoforge.common.ModConfigSpec.class.getDeclaredField("loadedConfig");
+            Field f =
+                    ModConfigSpec.class.getDeclaredField("loadedConfig");
             f.setAccessible(true);
             Object loaded = f.get(MedicalConfig.SPEC);
-            return ((net.neoforged.fml.config.IConfigSpec.ILoadedConfig) loaded).config();
+            return ((IConfigSpec.ILoadedConfig) loaded).config();
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(
                     "Spec reports loaded but its backing config is unreachable; FML internals moved.", e);
         }
     }
 
-    private static net.neoforged.fml.config.IConfigSpec.ILoadedConfig loadedConfig(CommentedConfig cfg) {
+    private static IConfigSpec.ILoadedConfig loadedConfig(CommentedConfig cfg) {
         try {
             Class<?> cls = Class.forName("net.neoforged.fml.config.LoadedConfig");
             Constructor<?> ctor = cls.getDeclaredConstructors()[0];
             ctor.setAccessible(true);
-            return (net.neoforged.fml.config.IConfigSpec.ILoadedConfig) ctor.newInstance(cfg, null, null);
+            return (IConfigSpec.ILoadedConfig) ctor.newInstance(cfg, null, null);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(
                     "Could not build an ILoadedConfig; FML's config internals moved. See TestConfig's javadoc.", e);
