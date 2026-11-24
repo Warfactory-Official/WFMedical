@@ -10,14 +10,19 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class BodyNetwork {
 
-    private static final Map<ServerPlayer, MedicalSyncPacket> LAST_SENT = new WeakHashMap<>();
-    private static final Map<ServerPlayer, Long> LAST_FULL_TICK = new WeakHashMap<>();
+    private static final Map<ServerPlayer, MedicalSyncPacket> LAST_SENT = new ConcurrentHashMap<>();
+    private static final Map<ServerPlayer, Long> LAST_FULL_TICK = new ConcurrentHashMap<>();
 
     private BodyNetwork() {
+    }
+
+    public static void forget(ServerPlayer player) {
+        LAST_SENT.remove(player);
+        LAST_FULL_TICK.remove(player);
     }
 
     /** Server-side sender, or null when a to-server payload somehow arrives without one. */

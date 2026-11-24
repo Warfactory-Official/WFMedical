@@ -12,13 +12,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Third-person treatment body: AHF pose sets ({@code player_animator/medkit.json}, {@code bandage.json}:
@@ -35,8 +38,8 @@ public final class MedicalPoses {
     public static final ResourceLocation MEDKIT = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "medkit");
     public static final ResourceLocation BANDAGE = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "bandage");
 
-    /** Server thread. */
-    private static final Map<Player, Kind> SERVER = new WeakHashMap<>();
+    /** Read cross-thread by pose queries; removed on logout/clone. */
+    private static final Map<Player, Kind> SERVER = new ConcurrentHashMap<>();
     /** Entity id; client main thread. */
     private static final Int2ObjectOpenHashMap<Kind> CLIENT = new Int2ObjectOpenHashMap<>();
 
@@ -56,6 +59,7 @@ public final class MedicalPoses {
                 throw new UncheckedIOException(e);
             }
         }
+        NeoForge.EVENT_BUS.register(MedicalPoses.class);
         AhfHooks.addPoseSet(MedicalPoses::of);
     }
 
@@ -78,6 +82,16 @@ public final class MedicalPoses {
         } else {
             SERVER.put(p, k);
         }
+    }
+
+    @SubscribeEvent
+    public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        SERVER.remove(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        SERVER.remove(event.getOriginal());
     }
 
     public static Kind server(ServerPlayer p) {

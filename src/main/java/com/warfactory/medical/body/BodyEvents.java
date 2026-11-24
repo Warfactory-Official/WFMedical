@@ -4,6 +4,8 @@ import com.warfactory.medical.body.api.MedicalState;
 import com.warfactory.medical.body.attachment.IMedicalData;
 import com.warfactory.medical.body.attachment.MedicalAttachments;
 import com.warfactory.medical.body.network.BodyNetwork;
+import com.warfactory.medical.damage.HitReactions;
+import com.warfactory.medical.treatment.MedicalPoses;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -18,18 +20,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class BodyEvents {
 
     private BodyEvents() {
-    }
-
-    @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
-        MedicalEngine.onServerTick(event.getServer());
     }
 
     @SubscribeEvent
@@ -42,6 +38,7 @@ public final class BodyEvents {
             return;
         }
         MedicalEngine.tickBreathing(player, data.getProfile());
+        MedicalEngine.onPlayerTick(player);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -204,6 +201,7 @@ public final class BodyEvents {
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             MedicalEngine.onPlayerLeave(player);
+            BodyNetwork.forget(player);
         }
     }
 
@@ -244,6 +242,9 @@ public final class BodyEvents {
 
     @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone event) {
+        if (event.getOriginal() instanceof ServerPlayer old) {
+            BodyNetwork.forget(old);
+        }
         if (event.isWasDeath()) {
             return;
         }

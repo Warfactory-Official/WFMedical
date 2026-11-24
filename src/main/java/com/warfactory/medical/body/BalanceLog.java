@@ -12,16 +12,20 @@ import java.util.Locale;
 
 /**
  * Balance telemetry: one {@code [balance]} line per hit and per state change, for measuring time-to-kill.
- * Off by default; {@code /wfmedical balance on}. Server thread only, so the hit scratch fields need no locking.
+ * Off by default; {@code /wfmedical balance on}. Hit scratch is per-thread.
  */
 public final class BalanceLog {
 
     private static volatile boolean on;
-    private static String limbs = "";
-    private static ArmorOutcome outcome;
-    private static float through;
-    private static float lethal;
-    private static boolean limbDowned;
+    private static final ThreadLocal<Hit> HIT = ThreadLocal.withInitial(Hit::new);
+
+    private static final class Hit {
+        String limbs = "";
+        ArmorOutcome outcome;
+        float through;
+        float lethal;
+        boolean limbDowned;
+    }
 
     private BalanceLog() {
     }
@@ -36,15 +40,17 @@ public final class BalanceLog {
 
     /** From {@code resolveHit}: what armour and the lethal gate made of this hit. */
     public static void resolved(String limbNames, ArmorOutcome armor, float throughEnergy, float lethalEnergy, boolean limbDown) {
-        limbs = limbNames;
-        outcome = armor;
-        through = throughEnergy;
-        lethal = lethalEnergy;
-        limbDowned = limbDown;
+        Hit h = HIT.get();
+        h.limbs = limbNames;
+        h.outcome = armor;
+        h.through = throughEnergy;
+        h.lethal = lethalEnergy;
+        h.limbDowned = limbDown;
     }
 
     public static void hit(LivingEntity victim, DamageSource src, Object cat, float amount, boolean wasDowned,
                     boolean finishedOff, boolean instakill, MedicalProfile profile) {
+        Hit h = HIT.get();
         DerivedStats s = profile.cached();
         StringBuilder wounds = new StringBuilder();
         for (LimbType lt : LimbType.values()) {
@@ -62,7 +68,7 @@ public final class BalanceLog {
                         + "limbDown={} wasDowned={} finish={} instakill={} state={} blood={} bleed={} effMax={} effCur={} pain={} wounds={}",
                 victim.level().getGameTime(), victim.getName().getString(),
                 src.getEntity() == null ? "-" : src.getEntity().getName().getString(), src.getMsgId(), cat,
-                f(amount), limbs, outcome, f(through), f(lethal), limbDowned, wasDowned, finishedOff, instakill,
+                f(amount), h.limbs, h.outcome, f(h.through), f(h.lethal), h.limbDowned, wasDowned, finishedOff, instakill,
                 s.state(), (int) profile.getBloodMl(), f((float) s.totalBleeding()), f(s.effectiveMaxHealth()),
                 f(s.effectiveCurrentHealth()), f(s.systemicPain()), wounds.toString().trim());
     }

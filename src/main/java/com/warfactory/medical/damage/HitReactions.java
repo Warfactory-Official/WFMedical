@@ -14,11 +14,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Hit reactions after xray-monolith: every hit flinches the victim's body from the side it came from
@@ -35,7 +36,7 @@ public final class HitReactions {
     /** Of the incoming amount, what armour that stops a round still hands the body as momentum. */
     private static final float ARMOR_MOMENTUM = 0.4F;
 
-    private static final Map<ServerPlayer, State> STATES = new WeakHashMap<>();
+    private static final Map<ServerPlayer, State> STATES = new ConcurrentHashMap<>();
 
     private static final class State {
         final Stagger.Meter meter = new Stagger.Meter();
@@ -117,16 +118,26 @@ public final class HitReactions {
     }
 
     @SubscribeEvent
-    public static void onServerTick(ServerTickEvent.Post event) {
-        for (Map.Entry<ServerPlayer, State> e : STATES.entrySet()) {
-            State st = e.getValue();
-            ServerPlayer player = e.getKey();
-            if (st.staggerUntil != 0L && player.level().getGameTime() >= st.staggerUntil) {
-                st.staggerUntil = 0L;
-                AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-                if (speed != null) {
-                    speed.removeModifier(SLOW_ID);
-                }
+    public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        STATES.remove(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        STATES.remove(event.getOriginal());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        State st = STATES.get(player);
+        if (st != null && st.staggerUntil != 0L && player.level().getGameTime() >= st.staggerUntil) {
+            st.staggerUntil = 0L;
+            AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+            if (speed != null) {
+                speed.removeModifier(SLOW_ID);
             }
         }
     }

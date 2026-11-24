@@ -9,7 +9,6 @@ import com.warfactory.medical.body.limb.LimbType;
 import com.warfactory.medical.body.trauma.Trauma;
 import com.warfactory.medical.body.network.BodyNetwork;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -27,29 +26,20 @@ public final class MedicalEngine {
     // Local anesthetic (0.9) limb numbing wears off over ~8 min.
     private static final float LOCAL_NUMB_DECAY_PER_TICK = 0.9F / (8 * 60 * 20);
 
-    private static int tickCounter;
-
     private MedicalEngine() {
     }
 
-    public static void onServerTick(MinecraftServer server) {
-        if (server == null) {
+    /** Per-player tick: owner thread only; phase = {@code (tickCount + uuid.hashCode()) mod interval}. */
+    public static void onPlayerTick(ServerPlayer player) {
+        int interval = Math.max(1, MedicalConfig.updateIntervalTicks());
+        if (!due(player.tickCount, player.getUUID(), interval)) {
             return;
         }
-        int interval = MedicalConfig.updateIntervalTicks();
-        if (interval < 1) {
-            interval = 1;
-        }
-        if (++tickCounter < interval) {
-            return;
-        }
-        tickCounter = 0;
+        tickPlayer(player, MedicalConfig.toPhysiologyParams(), interval);
+    }
 
-        PhysiologyParams params = MedicalConfig.toPhysiologyParams();
-        List<ServerPlayer> players = server.getPlayerList().getPlayers();
-        for (int i = 0; i < players.size(); i++) {
-            tickPlayer(players.get(i), params, interval);
-        }
+    static boolean due(int tickCount, UUID id, int interval) {
+        return Math.floorMod(tickCount + id.hashCode(), interval) == 0;
     }
 
     private static void tickPlayer(ServerPlayer player, PhysiologyParams params, int interval) {
@@ -471,11 +461,8 @@ public final class MedicalEngine {
         if (player.level().getGameTime() - profile.getLastDamageTick() > MedicalConfig.deathAttributionWindowTicks()) {
             return;
         }
-        MinecraftServer server = player.getServer();
-        if (server == null) {
-            return;
-        }
-        ServerPlayer killer = server.getPlayerList().getPlayer(uuid);
+        // same-level lookup only: PlayerList is main-thread state
+        ServerPlayer killer = player.serverLevel().getEntity(uuid) instanceof ServerPlayer sp ? sp : null;
         if (killer != null && killer != player) {
             player.setLastHurtByPlayer(killer);
         }
