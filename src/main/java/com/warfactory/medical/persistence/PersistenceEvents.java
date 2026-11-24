@@ -8,6 +8,7 @@ import com.warfactory.medical.body.MedicalProfile;
 import com.warfactory.medical.body.MedicalEffects;
 import com.warfactory.medical.body.MedicalEngine;
 import com.warfactory.medical.damage.DamageEvents;
+import com.wf.wflib.armor.api.ArmorResolution;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -40,17 +41,21 @@ public final class PersistenceEvents {
         if (!(entity instanceof LivingEntity victim) || !OpenPersistenceCompat.isPersistentBody(victim)) {
             return;
         }
-        DamageSource src = event.getSource();
-        if (src != null && src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return;
+        if (!handleMedicalHit(event, victim)) {
+            ArmorResolution.applyToEvent(event);
         }
+    }
+
+    /** @return true if the medical model took this hit */
+    private static boolean handleMedicalHit(LivingIncomingDamageEvent event, LivingEntity victim) {
+        DamageSource src = event.getSource();
         float amount = event.getAmount();
-        if (amount <= 0.0F) {
-            return;
+        if (src != null && src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || amount <= 0.0F) {
+            return false;
         }
         IMedicalData data = MedicalAttachments.get(victim);
         if (data == null) {
-            return;
+            return false;
         }
         MedicalProfile profile = data.getProfile();
 
@@ -59,12 +64,13 @@ public final class PersistenceEvents {
             profile.enterDeadState(false);
             data.bumpRevision();
             event.setAmount(Math.max(amount, victim.getHealth() + 1.0F));
-            return;
+            return true;
         }
         if (res.traumaAdded()) {
             profile.markDirty();
             data.bumpRevision();
         }
+        return true;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

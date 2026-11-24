@@ -484,7 +484,7 @@ When `openPersistenceCompat = true` and Open Persistence is installed:
 
 **On logout:** The player's full `MedicalProfile` (serialized via NBT) is copied onto the logout body entity. The body's max-health is set to the player's derived max (default 30 HP) via a permanent `AttributeModifier`, and current health is set to the player's derived current health. The body does not run live physiology or bleed-out ticks while the player is offline.
 
-**While offline:** Hits on the body go through the same `resolveHit` pipeline as live players. Major-trauma hits destroy the body (`profile.enterDeadState`, vanilla damage raised to lethal). Survivable hits accumulate trauma on the carried profile. Bleeding is not simulated offline.
+**While offline:** Hits on the body go through the same `resolveHit` pipeline as live players; wflib armour resolution skips it (`ArmorResolution.BODY_CLAIMS`), declined hits still get `applyToEvent`. Major-trauma hits destroy the body (`profile.enterDeadState`, vanilla damage raised to lethal). Survivable hits accumulate trauma on the carried profile, Body hp stays vanilla: offline bodies run no engine, so hp is what a hit costs after armour (a trauma-only model would make them unkillable by non-instakill hits). Bleeding is not simulated offline.
 
 **On login:** The body's profile is copied back onto the player (possibly worse than at logout), and `MedicalEngine.resync` is called immediately to apply the current injuries to the vanilla body.
 
