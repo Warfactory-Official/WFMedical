@@ -8,7 +8,7 @@ Two suites, split by what they need rather than by what they cover.
 | Needs | registries and the config spec | a server, entities, mixins, AHF |
 | Count | 415 | 105 |
 | Runtime | ~10s | ~30s (most of it server boot) |
-| Lives in | `src/test/java` | `src/main/java/com/warfactory/medical/gametest` |
+| Lives in | `src/test/java` | `src/main/java/com/wf/wfmedical/gametest` |
 
 `./gradlew checkAll` runs both. `check`/`build` run only the unit tests, so the inner loop stays fast.
 

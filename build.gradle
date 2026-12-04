@@ -234,11 +234,11 @@ repositories {
         content { includeGroup 'curse.maven' }
     }
     // A local WFLib (`publishToMavenLocal` in its checkout) wins over the published snapshot of the same version.
-    mavenLocal { content { includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'warfactory.ultimateweight' } }
+    mavenLocal { content { includeGroup 'com.wf.wflib'; includeGroup 'com.wf.gemrender'; includeGroup 'com.wf.wfweight' } }
     maven {
         name = 'Warfactory Snapshots'
         url = 'https://repo.warfactory.co/snapshots'
-        content { includeGroup 'com.wf.wflib'; includeGroup 'com.norwood'; includeGroup 'com.wf.gemrender' }
+        content { includeGroup 'com.wf.wflib'; includeGroup 'com.wf.ahf'; includeGroup 'com.wf.gemrender' }
         // Anonymous reads work on this server; only `publish` needs credentials. A present-but-null
         // credentials block makes Gradle refuse anonymous reads too, so omit it entirely when unset.
         def warfactoryUser = project.findProperty('warfactoryUser') ?: System.getenv('WARFACTORY_MAVEN_USER')
@@ -271,7 +271,7 @@ dependencies {
     testImplementation('com.tngtech.archunit:archunit-junit5:1.3.0') { exclude group: 'org.slf4j' }
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    implementation "com.norwood:ahf-1.21.1-neoforge:${ahf_version}-SNAPSHOT"
+    implementation "com.wf.ahf:ahf-1.21.1-neoforge:${ahf_version}-SNAPSHOT"
     // Hit-reaction body animation layer; the mod is a hard dependency of AHF, so it is on every real client.
     compileOnly "dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}"
 
@@ -279,7 +279,7 @@ dependencies {
     // wflib UiScreen implements GemRender SharpTextScreen: javac needs it to resolve instanceof UiScreen.
     compileOnly "com.wf.gemrender:gemrender-1.21.1:[${gemrender_version}-SNAPSHOT,1)"
     // wfweight: no API use; on dev runs so wflib compat.wfweight bridges load.
-    localRuntime "warfactory.ultimateweight:wfweight-1.21.1-neoforge:1.0.0-SNAPSHOT@jar" // shaded (snakeyaml); module runtime variant = -dev jar without it
+    localRuntime "com.wf.wfweight:wfweight-1.21.1-neoforge:1.0.0-SNAPSHOT@jar" // shaded (snakeyaml); module runtime variant = -dev jar without it
     // wflib's CLIENT deps (GemRender, Flywheel inside) => off every run classpath; staged for mc-harness clients.
     clientRunMods "com.wf.gemrender:gemrender-1.21.1:[${gemrender_version}-SNAPSHOT,1)"
 }

@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.warfactory.medical.mixin",
+  "package": "com.wf.wfmedical.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8.5",
   "mixins": [

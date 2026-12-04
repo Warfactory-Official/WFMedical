@@ -265,13 +265,13 @@ Scenarios to run after any fix:
 
 | Concern | File |
 |---|---|
-| Right-click flow, item lock, target pick | `src/main/java/com/warfactory/medical/treatment/client/TreatmentInteractions.java` |
-| Limb wheel GUI | `src/main/java/com/warfactory/medical/treatment/client/LimbWheelScreen.java` |
-| Self interaction sheet | `src/main/java/com/warfactory/medical/treatment/client/MedInteractionScreen.java` + `MedicalUIParts.java` |
-| Start/tick/cancel, tourniquets, examine reply | `src/main/java/com/warfactory/medical/treatment/MedicalActionService.java` |
-| Treatment application + trauma picking | `src/main/java/com/warfactory/medical/treatment/TreatmentService.java` |
-| Engine cadence, resync | `src/main/java/com/warfactory/medical/body/MedicalEngine.java` |
-| Packets + registration | `src/main/java/com/warfactory/medical/network/` (`MedicalNetworking.register` has the id table) |
-| Damaged-limb predicate (wheel contents) | `src/main/java/com/warfactory/medical/body/limb/LimbStatus.java` |
-| Active-treatment bookkeeping | `src/main/java/com/warfactory/medical/body/MedicalProfile.java` (lines 553–623) |
-| Progress bar | `src/main/java/com/warfactory/medical/treatment/client/ActionProgressOverlay.java` |
+| Right-click flow, item lock, target pick | `src/main/java/com/wf/wfmedical/treatment/client/TreatmentInteractions.java` |
+| Limb wheel GUI | `src/main/java/com/wf/wfmedical/treatment/client/LimbWheelScreen.java` |
+| Self interaction sheet | `src/main/java/com/wf/wfmedical/treatment/client/MedInteractionScreen.java` + `MedicalUIParts.java` |
+| Start/tick/cancel, tourniquets, examine reply | `src/main/java/com/wf/wfmedical/treatment/MedicalActionService.java` |
+| Treatment application + trauma picking | `src/main/java/com/wf/wfmedical/treatment/TreatmentService.java` |
+| Engine cadence, resync | `src/main/java/com/wf/wfmedical/body/MedicalEngine.java` |
+| Packets + registration | `src/main/java/com/wf/wfmedical/network/` (`MedicalNetworking.register` has the id table) |
+| Damaged-limb predicate (wheel contents) | `src/main/java/com/wf/wfmedical/body/limb/LimbStatus.java` |
+| Active-treatment bookkeeping | `src/main/java/com/wf/wfmedical/body/MedicalProfile.java` (lines 553–623) |
+| Progress bar | `src/main/java/com/wf/wfmedical/treatment/client/ActionProgressOverlay.java` |

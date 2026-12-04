@@ -2,7 +2,7 @@
 
 ## Systems
 
-`com.warfactory.medical.<sys>`; entry `<sys>/<Sys>System implements MedicalSystem` (wflib `WFSystem`). On/off: `config/wfmedical-systems.toml` `[systems]`.
+`com.wf.wfmedical.<sys>`; entry `<sys>/<Sys>System implements MedicalSystem` (wflib `WFSystem`). On/off: `config/wfmedical-systems.toml` `[systems]`.
 
 | system | mandatory | `requires()` | off => |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Registered in `<Sys>System.payloads`; S2C handlers = client classes; packets hol
 
 Sync: `BodyNetwork.syncTo` = delta vs last sent, full every `syncFullResyncIntervalTicks`.
 
-## Mixins (`wfmedical.mixins.json`, root `com.warfactory.medical.mixin`)
+## Mixins (`wfmedical.mixins.json`, root `com.wf.wfmedical.mixin`)
 
 | mixin | side | system |
 |---|---|---|
