@@ -1,6 +1,5 @@
 package com.warfactory.medical.treatment.client;
 
-import com.norwood.ahf.client.compat.PoseSetLayers;
 import com.warfactory.medical.WFMedical;
 import com.warfactory.medical.treatment.MedicalItem;
 import com.warfactory.medical.treatment.MedicalPoses;
@@ -12,7 +11,6 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -20,7 +18,6 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import java.util.Set;
 
 /** Client half of {@code treatment}. */
 public final class TreatmentClient {
@@ -54,10 +51,6 @@ public final class TreatmentClient {
                 return MedicalItemRenderer.get();
             }
         }, BuiltInRegistries.ITEM.stream().filter(MedicalItem.class::isInstance).toArray(Item[]::new)));
-        if (ModList.get().isLoaded("playeranimator")) {
-            modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> PoseSetLayers.register(
-                    rl("treatment"), 87, Set.of(MedicalPoses.MEDKIT, MedicalPoses.BANDAGE))));
-        }
     }
 
     private static ResourceLocation rl(String path) {

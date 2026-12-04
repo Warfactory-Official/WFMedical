@@ -24,9 +24,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Third-person treatment body: AHF pose sets ({@code player_animator/medkit.json}, {@code bandage.json}:
+ * Third-person treatment body: AHF pose sets ({@code animations/medkit.glb}, {@code bandage.glb}:
  * MineAssault {@code tools/ma.py tp-pose}, STALKER item use) while a treatment runs; server rig + AHF
- * {@code PoseSetLayers} render play the same clips. Server from the actor's active treatment
+ * {@code RenderPose} play the same clips. Server from the actor's active treatment
  * ({@code TreatmentNetwork.sendActiveTreatment}), clients from {@code TreatmentPosePacket}.
  */
 public final class MedicalPoses {
@@ -49,7 +49,7 @@ public final class MedicalPoses {
     /** Mod construction, both sides. */
     public static void register() {
         for (ResourceLocation id : new ResourceLocation[]{MEDKIT, BANDAGE}) {
-            String path = "/assets/" + id.getNamespace() + "/player_animator/" + id.getPath() + ".json";
+            String path = "/assets/" + id.getNamespace() + "/animations/" + id.getPath() + ".glb";
             try (InputStream in = MedicalPoses.class.getResourceAsStream(path)) {
                 if (in == null) {
                     throw new IllegalStateException("missing " + path);
