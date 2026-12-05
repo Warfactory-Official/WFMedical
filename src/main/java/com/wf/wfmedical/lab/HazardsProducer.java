@@ -1,5 +1,6 @@
 package com.wf.wfmedical.lab;
 
+import com.wf.wfmedical.body.MedicalTick;
 import com.wf.wfmedical.body.DerivedStats;
 import com.wf.wfmedical.body.HealthState;
 import com.wf.wfmedical.body.MedicalConfig;
@@ -146,7 +147,7 @@ public final class HazardsProducer implements LabProducer {
             double incap = Double.NaN;
             double death = Double.NaN;
             boolean dead = false;
-            DerivedStats stats = MedicalEngine.settle(profile, params, 0);
+            DerivedStats stats = MedicalTick.settle(profile, params, 0);
             for (long k = 0; k < hits && after > 0.0 && !dead; k++) {
                 HitResolver.HurtResolution res = HitResolver.resolveHit(victim, src, (float) after, profile);
                 if (res.majorTrauma()) {
@@ -157,10 +158,10 @@ public final class HazardsProducer implements LabProducer {
                     break;
                 }
                 for (int t = 0; t < hitEvery; t += step) {
-                    MedicalEngine.bleedAndRegen(profile, params, step);
-                    MedicalEngine.advanceTrauma(profile, step);
+                    MedicalTick.bleedAndRegen(profile, params, step);
+                    MedicalTick.advanceTrauma(profile, step);
                     tick += step;
-                    stats = MedicalEngine.settle(profile, params, tick);
+                    stats = MedicalTick.settle(profile, params, tick);
                     if (Double.isNaN(incap) && stats.state().ordinal() >= HealthState.UNCONSCIOUS.ordinal()) {
                         incap = tick / 20.0;
                     }
@@ -175,10 +176,10 @@ public final class HazardsProducer implements LabProducer {
             bleed += stats.totalBleeding();
             pain += stats.totalPain();
             while (!dead && tick <= horizon) {
-                MedicalEngine.bleedAndRegen(profile, params, step);
-                MedicalEngine.advanceTrauma(profile, step);
+                MedicalTick.bleedAndRegen(profile, params, step);
+                MedicalTick.advanceTrauma(profile, step);
                 tick += step;
-                stats = MedicalEngine.settle(profile, params, tick);
+                stats = MedicalTick.settle(profile, params, tick);
                 if (Double.isNaN(incap) && stats.state().ordinal() >= HealthState.UNCONSCIOUS.ordinal()) {
                     incap = tick / 20.0;
                 }
