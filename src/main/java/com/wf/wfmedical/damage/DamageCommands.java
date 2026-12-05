@@ -28,7 +28,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
-import com.wf.wfmedical.body.BodyHooks;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.function.IntToDoubleFunction;
@@ -42,16 +41,16 @@ public final class DamageCommands {
     }
 
     static void register() {
-        BodyHooks.SUBCOMMANDS.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "damage"), -400, root -> {
+        ROOT.contribute(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "damage"), -400, root -> {
             root.then(Commands.literal("balance")
                     .then(Commands.literal("on").executes(ctx -> {
                         BalanceLog.set(true);
-                        ctx.getSource().sendSuccess(() -> Component.literal("[wfmedical] balance telemetry on"), false);
+                        ROOT.success(ctx.getSource(), "balance telemetry on");
                         return 1;
                     }))
                     .then(Commands.literal("off").executes(ctx -> {
                         BalanceLog.set(false);
-                        ctx.getSource().sendSuccess(() -> Component.literal("[wfmedical] balance telemetry off"), false);
+                        ROOT.success(ctx.getSource(), "balance telemetry off");
                         return 1;
                     })));
             for (String mode : new String[] {"reaction", "flinch"}) {
@@ -246,8 +245,8 @@ public final class DamageCommands {
         EntityHitResult result = ProjectileUtil.getEntityHitResult(self.level(), self, eye, end, search,
                 e -> e instanceof LivingEntity && e != self && e.isPickable());
         if (result == null || !(result.getEntity() instanceof LivingEntity target)) {
-            src.sendFailure(Component.literal("[wfmedical] hittest: no target within "
-                    + fmt(reach) + " blocks of your aim."));
+            ROOT.failure(src, "hittest: no target within "
+                    + fmt(reach) + " blocks of your aim.");
             return 0;
         }
 
@@ -260,8 +259,8 @@ public final class DamageCommands {
         String hitText = worldHit
                 .map(v -> " @ (" + fmt(v.x) + ", " + fmt(v.y) + ", " + fmt(v.z) + ")")
                 .orElse("");
-        src.sendSuccess(() -> Component.literal("[wfmedical] hittest -> " + targetName
-                + ": limb=" + limbText + hitText), false);
+        ROOT.success(src, "hittest -> " + targetName
+                + ": limb=" + limbText + hitText);
         return 1;
     }
 
@@ -276,8 +275,8 @@ public final class DamageCommands {
         EntityHitResult result = ProjectileUtil.getEntityHitResult(self.level(), self, eye, end, search,
                 e -> e instanceof LivingEntity && e != self && e.isPickable());
         if (result == null || !(result.getEntity() instanceof LivingEntity target)) {
-            src.sendFailure(Component.literal("[wfmedical] rig: no target within "
-                    + fmt(reach) + " blocks of your aim."));
+            ROOT.failure(src, "rig: no target within "
+                    + fmt(reach) + " blocks of your aim.");
             return 0;
         }
 
@@ -323,19 +322,19 @@ public final class DamageCommands {
             }
         }
         String tuned = poses.length() > 0 ? "  deltas:" + poses : "  no deltas set";
-        src.sendSuccess(() -> Component.literal("[wfmedical] hitbox tuning: "
+        ROOT.success(src, "hitbox tuning: "
                 + (active ? "ARMED" : "inert") + " (config hitboxDebug=" + cfg + ")." + tuned
                 + (active ? "" : "  Run '/wfmedical hitbox debug on' to apply live.")
-                + "  '/wfmedical hitbox show [pose]' lists, 'export [pose]' bakes."), false);
+                + "  '/wfmedical hitbox show [pose]' lists, 'export [pose]' bakes.");
         return 1;
     }
 
     private static int cmdHitboxDebug(CommandSourceStack src, boolean enable) {
         RigTuning.ACTIVE = enable;
-        src.sendSuccess(() -> Component.literal("[wfmedical] hitbox tuning "
+        ROOT.success(src, "hitbox tuning "
                 + (enable ? "ARMED" : "disarmed") + " for this session"
                 + (enable ? " (deltas now applied to the limb boxes)." : " (boxes back to their base spec).")
-                + "  Session-only; set debug.hitboxDebug in ahf-common.toml to persist."), true);
+                + "  Session-only; set debug.hitboxDebug in ahf-common.toml to persist.");
         return 1;
     }
 
@@ -348,8 +347,8 @@ public final class DamageCommands {
             return 0;
         }
         RigTuning.set(pose, limb, field, value);
-        src.sendSuccess(() -> Component.literal("[wfmedical] " + pose.lower() + " " + limb.name() + "."
-                + field.lower() + " delta = " + num(value) + hitboxApplyNote()), false);
+        ROOT.success(src, pose.lower() + " " + limb.name() + "."
+                + field.lower() + " delta = " + num(value) + hitboxApplyNote());
         return 1;
     }
 
@@ -362,16 +361,16 @@ public final class DamageCommands {
             return 0;
         }
         double now = RigTuning.add(pose, limb, field, amount);
-        src.sendSuccess(() -> Component.literal("[wfmedical] " + pose.lower() + " " + limb.name() + "."
+        ROOT.success(src, pose.lower() + " " + limb.name() + "."
                 + field.lower() + " delta " + (amount >= 0 ? "+" : "") + num(amount) + " -> " + num(now)
-                + hitboxApplyNote()), false);
+                + hitboxApplyNote());
         return 1;
     }
 
     private static int cmdHitboxReset(CommandSourceStack src, String poseName, String limbName) {
         if (poseName == null) {
             RigTuning.reset();
-            src.sendSuccess(() -> Component.literal("[wfmedical] hitbox tuning cleared (all poses)."), false);
+            ROOT.success(src, "hitbox tuning cleared (all poses).");
             return 1;
         }
         RigTuning.RigPose pose = parsePose(src, poseName);
@@ -380,8 +379,8 @@ public final class DamageCommands {
         }
         if (limbName == null) {
             RigTuning.reset(pose);
-            src.sendSuccess(() -> Component.literal("[wfmedical] hitbox tuning cleared for pose "
-                    + pose.lower() + "."), false);
+            ROOT.success(src, "hitbox tuning cleared for pose "
+                    + pose.lower() + ".");
             return 1;
         }
         HitboxPart limb = parsePart(src, limbName);
@@ -389,8 +388,8 @@ public final class DamageCommands {
             return 0;
         }
         RigTuning.reset(pose, limb);
-        src.sendSuccess(() -> Component.literal("[wfmedical] hitbox tuning cleared for " + pose.lower()
-                + " " + limb.name() + "."), false);
+        ROOT.success(src, "hitbox tuning cleared for " + pose.lower()
+                + " " + limb.name() + ".");
         return 1;
     }
 
@@ -564,7 +563,7 @@ public final class DamageCommands {
         try {
             file = RigSpecIO.write(FMLPaths.CONFIGDIR.get(), spec);
         } catch (Exception e) {
-            src.sendFailure(Component.literal("[wfmedical] hitbox export file FAILED: " + e.getMessage()));
+            ROOT.failure(src, "hitbox export file FAILED: " + e.getMessage());
             return 0;
         }
         HumanoidRig.setSpec(spec);
@@ -577,9 +576,9 @@ public final class DamageCommands {
             }
         }
         final String path = file.toString();
-        src.sendSuccess(() -> Component.literal("[wfmedical] Wrote hitbox geometry to " + path
+        ROOT.success(src, "Wrote hitbox geometry to " + path
                 + " and applied it live; tuning deltas cleared (they are the baseline now). Reloads "
-                + "automatically on server start / config reload."), true);
+                + "automatically on server start / config reload.");
         return 1;
     }
 
@@ -599,8 +598,8 @@ public final class DamageCommands {
     private static RigTuning.Field parseField(CommandSourceStack src, String name) {
         RigTuning.Field f = RigTuning.Field.fromString(name);
         if (f == null) {
-            src.sendFailure(Component.literal("[wfmedical] Unknown field: " + name
-                    + " (expected one of ox oy oz sx sy sz px py pz)"));
+            ROOT.failure(src, "Unknown field: " + name
+                    + " (expected one of ox oy oz sx sy sz px py pz)");
         }
         return f;
     }
@@ -608,8 +607,8 @@ public final class DamageCommands {
     private static RigTuning.RigPose parsePose(CommandSourceStack src, String name) {
         RigTuning.RigPose p = RigTuning.RigPose.fromString(name);
         if (p == null) {
-            src.sendFailure(Component.literal("[wfmedical] Unknown pose: " + name
-                    + " (expected one of standing crouching prone)"));
+            ROOT.failure(src, "Unknown pose: " + name
+                    + " (expected one of standing crouching prone)");
         }
         return p;
     }
@@ -617,8 +616,8 @@ public final class DamageCommands {
     private static RigTuning.EnvAxis parseAxis(CommandSourceStack src, String name) {
         RigTuning.EnvAxis a = RigTuning.EnvAxis.fromString(name);
         if (a == null) {
-            src.sendFailure(Component.literal("[wfmedical] Unknown axis: " + name
-                    + " (expected horizontal|h or vertical|v)"));
+            ROOT.failure(src, "Unknown axis: " + name
+                    + " (expected horizontal|h or vertical|v)");
         }
         return a;
     }
@@ -626,8 +625,8 @@ public final class DamageCommands {
     private static RigTuning.HandAction parseHandAction(CommandSourceStack src, String name) {
         RigTuning.HandAction h = RigTuning.HandAction.fromString(name);
         if (h == null || h == RigTuning.HandAction.NONE) {
-            src.sendFailure(Component.literal("[wfmedical] Unknown hand action: " + name
-                    + " (expected bow, gun or block; the relaxed base is tuned with 'hitbox set')"));
+            ROOT.failure(src, "Unknown hand action: " + name
+                    + " (expected bow, gun or block; the relaxed base is tuned with 'hitbox set')");
             return null;
         }
         return h;
@@ -636,8 +635,8 @@ public final class DamageCommands {
     private static HitboxPart parseArm(CommandSourceStack src, String name) {
         HitboxPart limb = parsePart(src, name);
         if (limb != null && !limb.isArm()) {
-            src.sendFailure(Component.literal("[wfmedical] " + limb.name() + " is not an arm; the hand overlay "
-                    + "only applies to LEFT_ARM / RIGHT_ARM."));
+            ROOT.failure(src, limb.name() + " is not an arm; the hand overlay "
+                    + "only applies to LEFT_ARM / RIGHT_ARM.");
             return null;
         }
         return limb;
@@ -653,8 +652,8 @@ public final class DamageCommands {
             return 0;
         }
         RigTuning.setHand(pose, action, arm, field, value);
-        src.sendSuccess(() -> Component.literal("[wfmedical] " + pose.lower() + " " + action.lower() + " "
-                + arm.name() + "." + field.lower() + " overlay = " + num(value) + hitboxApplyNote()), false);
+        ROOT.success(src, pose.lower() + " " + action.lower() + " "
+                + arm.name() + "." + field.lower() + " overlay = " + num(value) + hitboxApplyNote());
         return 1;
     }
 
@@ -668,9 +667,9 @@ public final class DamageCommands {
             return 0;
         }
         double now = RigTuning.addHand(pose, action, arm, field, amount);
-        src.sendSuccess(() -> Component.literal("[wfmedical] " + pose.lower() + " " + action.lower() + " "
+        ROOT.success(src, pose.lower() + " " + action.lower() + " "
                 + arm.name() + "." + field.lower() + " overlay " + (amount >= 0 ? "+" : "") + num(amount)
-                + " -> " + num(now) + hitboxApplyNote()), false);
+                + " -> " + num(now) + hitboxApplyNote());
         return 1;
     }
 
@@ -682,8 +681,8 @@ public final class DamageCommands {
         }
         if (armName == null) {
             RigTuning.resetHand(pose, action);
-            src.sendSuccess(() -> Component.literal("[wfmedical] hand overlay cleared for " + pose.lower()
-                    + " " + action.lower() + "."), false);
+            ROOT.success(src, "hand overlay cleared for " + pose.lower()
+                    + " " + action.lower() + ".");
             return 1;
         }
         HitboxPart arm = parseArm(src, armName);
@@ -691,8 +690,8 @@ public final class DamageCommands {
             return 0;
         }
         RigTuning.resetHand(pose, action, arm);
-        src.sendSuccess(() -> Component.literal("[wfmedical] hand overlay cleared for " + pose.lower()
-                + " " + action.lower() + " " + arm.name() + "."), false);
+        ROOT.success(src, "hand overlay cleared for " + pose.lower()
+                + " " + action.lower() + " " + arm.name() + ".");
         return 1;
     }
 
@@ -703,8 +702,8 @@ public final class DamageCommands {
             return 0;
         }
         RigTuning.setEnv(pose, axis, value);
-        src.sendSuccess(() -> Component.literal("[wfmedical] envelope " + pose.lower() + " " + axis.lower()
-                + " reach = " + num(RigTuning.envReach(pose, axis)) + hitboxApplyNote()), false);
+        ROOT.success(src, "envelope " + pose.lower() + " " + axis.lower()
+                + " reach = " + num(RigTuning.envReach(pose, axis)) + hitboxApplyNote());
         return 1;
     }
 
@@ -715,14 +714,14 @@ public final class DamageCommands {
             return 0;
         }
         double now = RigTuning.addEnv(pose, axis, amount);
-        src.sendSuccess(() -> Component.literal("[wfmedical] envelope " + pose.lower() + " " + axis.lower()
-                + " reach " + (amount >= 0 ? "+" : "") + num(amount) + " -> " + num(now) + hitboxApplyNote()), false);
+        ROOT.success(src, "envelope " + pose.lower() + " " + axis.lower()
+                + " reach " + (amount >= 0 ? "+" : "") + num(amount) + " -> " + num(now) + hitboxApplyNote());
         return 1;
     }
 
     private static int cmdHitboxEnvReset(CommandSourceStack src) {
         RigTuning.seedEnvelope(AhfConfig.envelopeReachSnapshot());
-        src.sendSuccess(() -> Component.literal("[wfmedical] envelope reach reset to the config values."), false);
+        ROOT.success(src, "envelope reach reset to the config values.");
         return 1;
     }
 

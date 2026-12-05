@@ -5,11 +5,9 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.attachment.IMedicalData;
 import com.wf.wfmedical.body.attachment.MedicalAttachments;
@@ -19,8 +17,10 @@ import com.wf.wfmedical.body.trauma.Trauma;
 import com.wf.wfmedical.body.trauma.TraumaCategory;
 import com.wf.wfmedical.body.trauma.TraumaTypes;
 import com.wf.wfmedical.body.trauma.TraumaType;
-import com.wf.wfmedical.body.network.BodyNetwork;
 import java.util.Locale;
+import com.wf.wflib.core.api.command.CommandGates;
+import com.wf.wflib.core.api.command.CommandRoot;
+import com.wf.wflib.core.api.command.CommandTargets;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.ResourceLocation;
@@ -31,7 +31,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import java.util.*;
 
-/** {@code /wfmedical} (alias {@code /wfmed}): root, body subcommands, helpers for {@link BodyHooks#SUBCOMMANDS} contributors. */
+/** {@code /wfmedical} (alias {@code /wfmed}): {@link #ROOT}, body subcommands, shared helpers. */
 public final class MedicalCommands {
 
     public static final SuggestionProvider<CommandSourceStack> LIMB_SUGGESTIONS =
@@ -44,6 +44,8 @@ public final class MedicalCommands {
     private static final SuggestionProvider<CommandSourceStack> STATE_SUGGESTIONS =
             (ctx, b) -> SharedSuggestionProvider.suggest(Arrays.stream(HealthState.values()).map(Enum::name), b);
 
+    public static final CommandRoot ROOT = CommandRoot.create("wfmedical", CommandGates.OPS, "wfmed");
+
     private MedicalCommands() {
     }
 
@@ -52,121 +54,106 @@ public final class MedicalCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("wfmedical")
-                .requires(src -> src.hasPermission(2));
-        BodyHooks.SUBCOMMANDS.values().forEach(contributor -> contributor.accept(root));
-
-        LiteralCommandNode<CommandSourceStack> node = dispatcher.register(root);
-        dispatcher.register(Commands.literal("wfmed").requires(src -> src.hasPermission(2)).redirect(node));
+        ROOT.register(dispatcher);
     }
 
     static void registerOwn() {
-        BodyHooks.SUBCOMMANDS.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "body"), 0, root -> {
+        ROOT.contribute(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "body"), 0, root -> {
             root.then(Commands.literal("query")
-                    .executes(ctx -> cmdQuery(ctx.getSource(), self(ctx)))
-                    .then(Commands.argument("targets", EntityArgument.players())
-                            .executes(ctx -> cmdQuery(ctx.getSource(), players(ctx)))));
+                    .executes(ctx -> cmdQuery(ctx.getSource(), CommandTargets.self(ctx)))
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
+                            .executes(ctx -> cmdQuery(ctx.getSource(), CommandTargets.players(ctx)))));
             root.then(Commands.literal("heal")
-                    .executes(ctx -> cmdHeal(ctx.getSource(), self(ctx)))
-                    .then(Commands.argument("targets", EntityArgument.players())
-                            .executes(ctx -> cmdHeal(ctx.getSource(), players(ctx)))));
+                    .executes(ctx -> cmdHeal(ctx.getSource(), CommandTargets.self(ctx)))
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
+                            .executes(ctx -> cmdHeal(ctx.getSource(), CommandTargets.players(ctx)))));
             root.then(Commands.literal("reset")
-                    .executes(ctx -> cmdReset(ctx.getSource(), self(ctx)))
-                    .then(Commands.argument("targets", EntityArgument.players())
-                            .executes(ctx -> cmdReset(ctx.getSource(), players(ctx)))));
+                    .executes(ctx -> cmdReset(ctx.getSource(), CommandTargets.self(ctx)))
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
+                            .executes(ctx -> cmdReset(ctx.getSource(), CommandTargets.players(ctx)))));
             root.then(Commands.literal("kill")
-                    .executes(ctx -> cmdKill(ctx.getSource(), self(ctx)))
-                    .then(Commands.argument("targets", EntityArgument.players())
-                            .executes(ctx -> cmdKill(ctx.getSource(), players(ctx)))));
+                    .executes(ctx -> cmdKill(ctx.getSource(), CommandTargets.self(ctx)))
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
+                            .executes(ctx -> cmdKill(ctx.getSource(), CommandTargets.players(ctx)))));
             root.then(Commands.literal("revive")
-                    .executes(ctx -> cmdRevive(ctx.getSource(), self(ctx)))
-                    .then(Commands.argument("targets", EntityArgument.players())
-                            .executes(ctx -> cmdRevive(ctx.getSource(), players(ctx)))));
+                    .executes(ctx -> cmdRevive(ctx.getSource(), CommandTargets.self(ctx)))
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
+                            .executes(ctx -> cmdRevive(ctx.getSource(), CommandTargets.players(ctx)))));
             root.then(Commands.literal("trauma")
                     .then(Commands.literal("add")
-                            .then(Commands.argument("targets", EntityArgument.players())
+                            .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
                                     .then(Commands.argument("limb", StringArgumentType.word())
                                             .suggests(LIMB_SUGGESTIONS)
                                             .then(Commands.argument("traumaId", StringArgumentType.word())
                                                     .suggests(TRAUMA_SUGGESTIONS)
-                                                    .executes(ctx -> cmdTraumaAdd(ctx.getSource(), players(ctx),
+                                                    .executes(ctx -> cmdTraumaAdd(ctx.getSource(), CommandTargets.players(ctx),
                                                             StringArgumentType.getString(ctx, "limb"),
                                                             StringArgumentType.getString(ctx, "traumaId"),
                                                             Float.NaN))
                                                     .then(Commands.argument("severity", FloatArgumentType.floatArg(0.0F))
-                                                            .executes(ctx -> cmdTraumaAdd(ctx.getSource(), players(ctx),
+                                                            .executes(ctx -> cmdTraumaAdd(ctx.getSource(), CommandTargets.players(ctx),
                                                                     StringArgumentType.getString(ctx, "limb"),
                                                                     StringArgumentType.getString(ctx, "traumaId"),
                                                                     FloatArgumentType.getFloat(ctx, "severity"))))))))
                     .then(Commands.literal("remove")
-                            .then(Commands.argument("targets", EntityArgument.players())
+                            .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
                                     .then(Commands.argument("limb", StringArgumentType.word())
                                             .suggests(LIMB_SUGGESTIONS)
                                             .then(Commands.argument("traumaId", StringArgumentType.word())
                                                     .suggests(TRAUMA_SUGGESTIONS)
-                                                    .executes(ctx -> cmdTraumaRemove(ctx.getSource(), players(ctx),
+                                                    .executes(ctx -> cmdTraumaRemove(ctx.getSource(), CommandTargets.players(ctx),
                                                             StringArgumentType.getString(ctx, "limb"),
                                                             StringArgumentType.getString(ctx, "traumaId")))))))
                     .then(Commands.literal("clear")
-                            .then(Commands.argument("targets", EntityArgument.players())
-                                    .executes(ctx -> cmdTraumaClear(ctx.getSource(), players(ctx), null))
+                            .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
+                                    .executes(ctx -> cmdTraumaClear(ctx.getSource(), CommandTargets.players(ctx), null))
                                     .then(Commands.argument("limb", StringArgumentType.word())
                                             .suggests(LIMB_SUGGESTIONS)
-                                            .executes(ctx -> cmdTraumaClear(ctx.getSource(), players(ctx),
+                                            .executes(ctx -> cmdTraumaClear(ctx.getSource(), CommandTargets.players(ctx),
                                                     StringArgumentType.getString(ctx, "limb")))))));
             root.then(Commands.literal("blood")
                     .then(Commands.literal("set")
-                            .then(Commands.argument("targets", EntityArgument.players())
+                            .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
                                     .then(Commands.argument("ml", DoubleArgumentType.doubleArg(0.0D))
-                                            .executes(ctx -> cmdBlood(ctx.getSource(), players(ctx),
+                                            .executes(ctx -> cmdBlood(ctx.getSource(), CommandTargets.players(ctx),
                                                     DoubleArgumentType.getDouble(ctx, "ml"), false)))))
                     .then(Commands.literal("add")
-                            .then(Commands.argument("targets", EntityArgument.players())
+                            .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
                                     .then(Commands.argument("ml", DoubleArgumentType.doubleArg())
-                                            .executes(ctx -> cmdBlood(ctx.getSource(), players(ctx),
+                                            .executes(ctx -> cmdBlood(ctx.getSource(), CommandTargets.players(ctx),
                                                     DoubleArgumentType.getDouble(ctx, "ml"), true))))));
             root.then(Commands.literal("unconscious")
-                    .then(Commands.argument("targets", EntityArgument.players())
-                            .executes(ctx -> cmdUnconscious(ctx.getSource(), players(ctx), -1))
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
+                            .executes(ctx -> cmdUnconscious(ctx.getSource(), CommandTargets.players(ctx), -1))
                             .then(Commands.argument("ticks", IntegerArgumentType.integer(1))
-                                    .executes(ctx -> cmdUnconscious(ctx.getSource(), players(ctx),
+                                    .executes(ctx -> cmdUnconscious(ctx.getSource(), CommandTargets.players(ctx),
                                             IntegerArgumentType.getInteger(ctx, "ticks"))))));
             root.then(Commands.literal("asphyxia")
-                    .then(Commands.argument("targets", EntityArgument.players())
-                            .executes(ctx -> cmdAsphyxia(ctx.getSource(), players(ctx)))));
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
+                            .executes(ctx -> cmdAsphyxia(ctx.getSource(), CommandTargets.players(ctx)))));
             root.then(Commands.literal("state")
-                    .then(Commands.argument("targets", EntityArgument.players())
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
                             .then(Commands.argument("state", StringArgumentType.word())
                                     .suggests(STATE_SUGGESTIONS)
-                                    .executes(ctx -> cmdState(ctx.getSource(), players(ctx),
+                                    .executes(ctx -> cmdState(ctx.getSource(), CommandTargets.players(ctx),
                                             StringArgumentType.getString(ctx, "state"))))));
             root.then(Commands.literal("fracture")
-                    .then(Commands.argument("targets", EntityArgument.players())
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
                             .then(Commands.argument("limb", StringArgumentType.word())
                                     .suggests(LIMB_SUGGESTIONS)
-                                    .executes(ctx -> cmdFracture(ctx.getSource(), players(ctx),
+                                    .executes(ctx -> cmdFracture(ctx.getSource(), CommandTargets.players(ctx),
                                             StringArgumentType.getString(ctx, "limb"))))));
             root.then(Commands.literal("bleed")
-                    .then(Commands.argument("targets", EntityArgument.players())
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
                             .then(Commands.argument("limb", StringArgumentType.word())
                                     .suggests(LIMB_SUGGESTIONS)
-                                    .executes(ctx -> cmdBleed(ctx.getSource(), players(ctx),
+                                    .executes(ctx -> cmdBleed(ctx.getSource(), CommandTargets.players(ctx),
                                             StringArgumentType.getString(ctx, "limb"), Float.NaN))
                                     .then(Commands.argument("severity", FloatArgumentType.floatArg(0.0F))
-                                            .executes(ctx -> cmdBleed(ctx.getSource(), players(ctx),
+                                            .executes(ctx -> cmdBleed(ctx.getSource(), CommandTargets.players(ctx),
                                                     StringArgumentType.getString(ctx, "limb"),
                                                     FloatArgumentType.getFloat(ctx, "severity")))))));
         });
-    }
-
-    public static Collection<ServerPlayer> self(CommandContext<CommandSourceStack> ctx)
-            throws CommandSyntaxException {
-        return Collections.singletonList(ctx.getSource().getPlayerOrException());
-    }
-
-    public static Collection<ServerPlayer> players(CommandContext<CommandSourceStack> ctx)
-            throws CommandSyntaxException {
-        return EntityArgument.getPlayers(ctx, "targets");
     }
 
     private static int cmdQuery(CommandSourceStack src, Collection<ServerPlayer> targets) {
@@ -188,96 +175,40 @@ public final class MedicalCommands {
 
     private static int cmdHeal(CommandSourceStack src, Collection<ServerPlayer> targets) {
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            clearAllTrauma(profile);
-            profile.setBloodMl(profile.getMaxBloodMl());
-            profile.setPainSuppression(0.0F);
-            profile.setPainKoSince(0L);
-            profile.setAdrenalineExhausted(false);
-            profile.setDrugLoad(0.0F);
-            profile.setStimulant(0.0F);
-            profile.setClottingBoost(0.0F);
-            profile.setOverdoseUnconscious(false);
-            profile.setOverdoseUntilTick(0L);
-            profile.clearAsphyxia();
-            profile.setBlackoutGraceUntil(0L);
-            profile.setUnconsciousLatched(false);
-            profile.setBleedoutSinceTick(-1L);
-            profile.setForcedState(null);
-            profile.setState(HealthState.HEALTHY);
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.heal(p, profile);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Fully healed " + n + " player(s)."), true);
+        ROOT.success(src, "Fully healed " + n + " player(s).");
         return n;
     }
 
     private static int cmdReset(CommandSourceStack src, Collection<ServerPlayer> targets) {
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            MedicalProfile fresh = new MedicalProfile(MedicalConfig.maxBloodMl());
-            fresh.setLastBroadcastDowned(profile.isLastBroadcastDowned());
-            data.setProfile(fresh);
-            data.bumpRevision();
-            MedicalEngine.resync(p);
+            MedicalSetup.reset(p, data);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Reset " + n + " player(s) to a pristine profile."), true);
+        ROOT.success(src, "Reset " + n + " player(s) to a pristine profile.");
         return n;
     }
 
     private static int cmdKill(CommandSourceStack src, Collection<ServerPlayer> targets) {
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            profile.setOverdoseUnconscious(false);
-            profile.setOverdoseUntilTick(0L);
-            profile.clearAsphyxia();
-            profile.setBlackoutGraceUntil(0L);
-            profile.setUnconsciousLatched(false);
-            profile.setBleedoutSinceTick(-1L);
-            profile.setForcedState(null);
-            profile.setState(HealthState.DEAD);
-            if (profile.isLastBroadcastDowned()) {
-                BodyNetwork.broadcastDowned(p, false);
-                profile.setLastBroadcastDowned(false);
-            }
-            profile.markDirty();
-            data.bumpRevision();
-            p.kill();
+            MedicalSetup.kill(p, data);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Killed " + n + " player(s)."), true);
+        ROOT.success(src, "Killed " + n + " player(s).");
         return n;
     }
 
     private static int cmdRevive(CommandSourceStack src, Collection<ServerPlayer> targets) {
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            if (!p.isAlive() || p.isRemoved()) {
-                src.sendFailure(Component.literal("[wfmedical] " + name(p) + " is not alive; cannot revive."));
+            if (!MedicalSetup.revive(p, profile)) {
+                ROOT.failure(src, name(p) + " is not alive; cannot revive.");
                 return false;
-            }
-            profile.setForcedState(null);
-            profile.setState(HealthState.HEALTHY);
-            profile.setBleedoutSinceTick(-1L);
-            profile.setOverdoseUnconscious(false);
-            profile.setOverdoseUntilTick(0L);
-            profile.clearAsphyxia();
-            profile.setBlackoutGraceUntil(0L);
-            profile.setUnconsciousLatched(false);
-            profile.setDrugLoad(0.0F);
-            clearMajorTrauma(profile);
-            double safeBlood = MedicalConfig.bloodLowFraction() * profile.getMaxBloodMl();
-            if (profile.getBloodMl() < safeBlood) {
-                profile.setBloodMl(safeBlood);
-            }
-            profile.markDirty();
-            MedicalEngine.resync(p);
-            DerivedStats stats = profile.cached();
-            float target = Math.min(stats.effectiveMaxHealth(), Math.max(1.0F, stats.effectiveMaxHealth() * 0.5F));
-            if (p.getHealth() < target) {
-                p.setHealth(target);
             }
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Revived " + n + " player(s)."), true);
+        ROOT.success(src, "Revived " + n + " player(s).");
         return n;
     }
 
@@ -289,19 +220,16 @@ public final class MedicalCommands {
         }
         TraumaType type = TraumaTypes.LIVE.get(traumaId);
         if (type == null) {
-            src.sendFailure(Component.literal("[wfmedical] Unknown trauma id: " + traumaId));
+            ROOT.failure(src, "Unknown trauma id: " + traumaId);
             return 0;
         }
         float sev = Float.isNaN(severity) ? type.getSeverityContribution() : severity;
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            long now = p.level().getGameTime();
-            profile.limb(limb).tryMerge(new Trauma(type, limb, sev, now), MedicalConfig.maxTraumaPerLimb());
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.addTrauma(p, profile, limb, type, sev);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Added trauma '" + type.getId() + "' (sev "
-                + fmt(sev) + ") to " + limb.name() + " on " + n + " player(s)."), true);
+        ROOT.success(src, "Added trauma '" + type.getId() + "' (sev "
+                + fmt(sev) + ") to " + limb.name() + " on " + n + " player(s).");
         return n;
     }
 
@@ -311,25 +239,9 @@ public final class MedicalCommands {
         if (limb == null) {
             return 0;
         }
-        int n = forEach(src, targets, (s, p, data, profile) -> {
-            Limb l = profile.limb(limb);
-            Trauma match = null;
-            for (Trauma t : l.getTraumas()) {
-                if (t.getType().getId().equals(traumaId)) {
-                    match = t;
-                    break;
-                }
-            }
-            if (match == null) {
-                return false;
-            }
-            l.removeTrauma(match);
-            profile.markDirty();
-            MedicalEngine.resync(p);
-            return true;
-        });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Removed trauma '" + traumaId + "' from "
-                + limb.name() + " on " + n + " player(s)."), true);
+        int n = forEach(src, targets, (s, p, data, profile) -> MedicalSetup.removeTrauma(p, profile, limb, traumaId));
+        ROOT.success(src, "Removed trauma '" + traumaId + "' from "
+                + limb.name() + " on " + n + " player(s).");
         return n;
     }
 
@@ -344,69 +256,45 @@ public final class MedicalCommands {
             only = null;
         }
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            if (only != null) {
-                clearLimbTrauma(profile.limb(only));
-            } else {
-                clearAllTrauma(profile);
-            }
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.clearTrauma(p, profile, only);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Cleared trauma on "
-                + (only == null ? "all limbs" : only.name()) + " for " + n + " player(s)."), true);
+        ROOT.success(src, "Cleared trauma on "
+                + (only == null ? "all limbs" : only.name()) + " for " + n + " player(s).");
         return n;
     }
 
     private static int cmdBlood(CommandSourceStack src, Collection<ServerPlayer> targets, double ml, boolean add) {
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            profile.setBloodMl(add ? profile.getBloodMl() + ml : ml);
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.blood(p, profile, ml, add);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] " + (add ? "Added " : "Set ") + fmt(ml)
-                + " ml blood for " + n + " player(s)."), true);
+        ROOT.success(src, (add ? "Added " : "Set ") + fmt(ml)
+                + " ml blood for " + n + " player(s).");
         return n;
     }
 
     private static int cmdUnconscious(CommandSourceStack src, Collection<ServerPlayer> targets, int ticks) {
         boolean timed = ticks >= 1;
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            if (timed) {
-                profile.setOverdoseUnconscious(true);
-            } else {
-                profile.setForcedState(HealthState.UNCONSCIOUS);
-                profile.setState(HealthState.UNCONSCIOUS);
-                profile.setBleedoutSinceTick(p.level().getGameTime());
-            }
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.unconscious(p, profile, timed);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Rendered " + n + " player(s) unconscious"
-                + (timed ? " (overdose cause; comes to via the wake roll once stable)." : " (bleed-out death timer).")), true);
+        ROOT.success(src, "Rendered " + n + " player(s) unconscious"
+                + (timed ? " (overdose cause; comes to via the wake roll once stable)." : " (bleed-out death timer)."));
         return n;
     }
 
     private static int cmdAsphyxia(CommandSourceStack src, Collection<ServerPlayer> targets) {
         int n = forEach(src, targets, (s, p, data, profile) -> {
             if (!MedicalConfig.asphyxiaEnabled()) {
-                src.sendFailure(Component.literal("[wfmedical] Asphyxia is disabled in the config."));
+                ROOT.failure(src, "Asphyxia is disabled in the config.");
                 return false;
             }
-            float floor = (float) MedicalConfig.asphyxiaThreshold();
-            if (profile.getDrugLoad() < floor) {
-                profile.setDrugLoad(floor);
-            }
-            profile.setOverdoseUnconscious(false);
-            profile.setOverdoseUntilTick(0L);
-            profile.startAsphyxia(p.level().getGameTime());
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.asphyxia(p, profile);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Triggered asphyxia on " + n + " player(s)."), true);
+        ROOT.success(src, "Triggered asphyxia on " + n + " player(s).");
         return n;
     }
 
@@ -420,37 +308,22 @@ public final class MedicalCommands {
         }
         final HealthState target = state;
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            profile.setUnconsciousLatched(false);
-            profile.setBlackoutGraceUntil(0L);
-            profile.setForcedState(target == HealthState.HEALTHY ? null : target);
-            profile.setState(target);
-            if (target == HealthState.UNCONSCIOUS) {
-                profile.setBleedoutSinceTick(p.level().getGameTime());
-            } else {
-                profile.setBleedoutSinceTick(-1L);
-                if (target == HealthState.HEALTHY) {
-                    profile.setOverdoseUnconscious(false);
-                    profile.setOverdoseUntilTick(0L);
-                    profile.clearAsphyxia();
-                }
-            }
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.state(p, profile, target);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Set state " + target.name() + " on "
-                + n + " player(s)."), true);
+        ROOT.success(src, "Set state " + target.name() + " on "
+                + n + " player(s).");
         return n;
     }
 
     private static int cmdFracture(CommandSourceStack src, Collection<ServerPlayer> targets, String limbName) {
         if (!MedicalConfig.enableFractures()) {
-            src.sendFailure(Component.literal("[wfmedical] Fractures are disabled in the config."));
+            ROOT.failure(src, "Fractures are disabled in the config.");
             return 0;
         }
         TraumaType type = resolveTrauma("fracture", TraumaCategory.FRACTURE);
         if (type == null) {
-            src.sendFailure(Component.literal("[wfmedical] No fracture trauma type is registered."));
+            ROOT.failure(src, "No fracture trauma type is registered.");
             return 0;
         }
         return addTraumaConvenience(src, targets, limbName, type, "Fractured");
@@ -460,7 +333,7 @@ public final class MedicalCommands {
                                 String limbName, float severity) {
         TraumaType type = resolveTrauma("laceration", TraumaCategory.LACERATION);
         if (type == null) {
-            src.sendFailure(Component.literal("[wfmedical] No laceration/bleeding trauma type is registered."));
+            ROOT.failure(src, "No laceration/bleeding trauma type is registered.");
             return 0;
         }
         LimbType limb = parseLimb(src, limbName);
@@ -469,14 +342,11 @@ public final class MedicalCommands {
         }
         float sev = Float.isNaN(severity) ? type.getSeverityContribution() : severity;
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            profile.limb(limb).tryMerge(new Trauma(type, limb, sev, p.level().getGameTime()),
-                    MedicalConfig.maxTraumaPerLimb());
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.addTrauma(p, profile, limb, type, sev);
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] Applied bleeding '" + type.getId() + "' to "
-                + limb.name() + " on " + n + " player(s)."), true);
+        ROOT.success(src, "Applied bleeding '" + type.getId() + "' to "
+                + limb.name() + " on " + n + " player(s).");
         return n;
     }
 
@@ -493,7 +363,7 @@ public final class MedicalCommands {
                     count++;
                 }
             } catch (RuntimeException ex) {
-                src.sendFailure(Component.literal("[wfmedical] Error on " + name(p) + ": " + ex.getMessage()));
+                ROOT.failure(src, "Error on " + name(p) + ": " + ex.getMessage());
             }
         }
         return count;
@@ -506,49 +376,12 @@ public final class MedicalCommands {
             return 0;
         }
         int n = forEach(src, targets, (s, p, data, profile) -> {
-            profile.limb(limb).tryMerge(new Trauma(type, limb, type.getSeverityContribution(),
-                    p.level().getGameTime()), MedicalConfig.maxTraumaPerLimb());
-            profile.markDirty();
-            MedicalEngine.resync(p);
+            MedicalSetup.addTrauma(p, profile, limb, type, type.getSeverityContribution());
             return true;
         });
-        src.sendSuccess(() -> Component.literal("[wfmedical] " + verb + " " + limb.name() + " on "
-                + n + " player(s)."), true);
+        ROOT.success(src, verb + " " + limb.name() + " on "
+                + n + " player(s).");
         return n;
-    }
-
-    private static void clearMajorTrauma(MedicalProfile profile) {
-        for (LimbType lt : LimbType.VALUES) {
-            Limb limb = profile.limb(lt);
-            List<Trauma> traumas = limb.getTraumas();
-            boolean changed = false;
-            for (int i = traumas.size() - 1; i >= 0; i--) {
-                if (!traumas.get(i).isMinor()) {
-                    traumas.remove(i);
-                    changed = true;
-                }
-            }
-            if (changed) {
-                limb.markDirty();
-            }
-        }
-        profile.markDirty();
-    }
-
-    private static void clearAllTrauma(MedicalProfile profile) {
-        for (LimbType lt : LimbType.VALUES) {
-            clearLimbTrauma(profile.limb(lt));
-        }
-        profile.markDirty();
-    }
-
-    private static void clearLimbTrauma(Limb limb) {
-        if (!limb.getTraumas().isEmpty()) {
-            limb.getTraumas().clear();
-        }
-        limb.setMinorDamage(0.0F);
-        limb.setLocalNumbing(0.0F);
-        limb.markDirty();
     }
 
     public static LimbType parseLimb(CommandSourceStack src, String name) {
@@ -557,8 +390,8 @@ public final class MedicalCommands {
                 return lt;
             }
         }
-        src.sendFailure(Component.literal("[wfmedical] Unknown limb: " + name
-                + " (expected one of " + Arrays.toString(LimbType.VALUES) + ")"));
+        ROOT.failure(src, "Unknown limb: " + name
+                + " (expected one of " + Arrays.toString(LimbType.VALUES) + ")");
         return null;
     }
 
@@ -568,7 +401,7 @@ public final class MedicalCommands {
                 return st;
             }
         }
-        src.sendFailure(Component.literal("[wfmedical] Unknown state: " + name));
+        ROOT.failure(src, "Unknown state: " + name);
         return null;
     }
 
@@ -581,7 +414,7 @@ public final class MedicalCommands {
     }
 
     public static void warnNoCap(CommandSourceStack src, ServerPlayer p) {
-        src.sendFailure(Component.literal("[wfmedical] " + name(p) + " has no medical capability; skipped."));
+        ROOT.failure(src, name(p) + " has no medical capability; skipped.");
     }
 
     public static String name(ServerPlayer p) {

@@ -3,15 +3,14 @@ package com.wf.wfmedical.treatment;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.limb.LimbType;
+import com.wf.wflib.core.api.command.CommandTargets;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.*;
-import com.wf.wfmedical.body.BodyHooks;
 import static com.wf.wfmedical.body.MedicalCommands.*;
 
 /** {@code /wfmedical} treat. */
@@ -21,13 +20,13 @@ public final class TreatmentCommands {
     }
 
     static void register() {
-        BodyHooks.SUBCOMMANDS.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "treatment"), -300, root -> {
+        ROOT.contribute(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "treatment"), -300, root -> {
             root.then(Commands.literal("treat")
-                    .then(Commands.argument("targets", EntityArgument.players())
+                    .then(Commands.argument(CommandTargets.ARG, EntityArgument.players())
                             .then(Commands.argument("item", ResourceLocationArgument.id())
                                     .then(Commands.argument("limb", StringArgumentType.word())
                                             .suggests(LIMB_SUGGESTIONS)
-                                            .executes(ctx -> cmdTreat(ctx.getSource(), players(ctx),
+                                            .executes(ctx -> cmdTreat(ctx.getSource(), CommandTargets.players(ctx),
                                                     ResourceLocationArgument.getId(ctx, "item"),
                                                     StringArgumentType.getString(ctx, "limb")))))));
         });
@@ -47,7 +46,7 @@ public final class TreatmentCommands {
             }
         }
         int started = n;
-        src.sendSuccess(() -> Component.literal("[wfmedical] Treatment started on " + started + " player(s)."), true);
+        ROOT.success(src, "Treatment started on " + started + " player(s).");
         return n;
     }
 }

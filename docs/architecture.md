@@ -41,9 +41,15 @@
 | `PERSISTENT_BODY` | `Hook<Predicate<Entity>>` | persistence |
 | `JOIN` | `OrderedRegistry<Consumer<ServerPlayer>>` | treatment (tourniquet broadcast) |
 | `START_TRACKING` | `OrderedRegistry<BiConsumer<viewer, target>>` | treatment (tourniquets, pose) |
-| `SUBCOMMANDS` | `OrderedRegistry<Consumer<root>>` | body 0, stress -100, substance -200, treatment -300, damage -400 |
 
 `body` names no other WFMedical system; `body.api` = `MedicalState`, `MedicalHealing`, `Eligibility` (dependent surface).
+
+## Commands (`body.MedicalCommands.ROOT`)
+
+- `CommandRoot.create("wfmedical", OPS, "wfmed")` (wflib `core.api.command`); `ROOT.contribute(id, prio, consumer)`: body 0, stress -100, substance -200, treatment -300, damage -400; frozen at startup.
+- Targets `CommandTargets.self|players`; feedback `ROOT.success|failure`; no op broadcast.
+- Commands mutate through module seams, never raw `MedicalProfile` setters + `resync`: `MedicalSetup` (body), `StressSetup`, `SubstanceSetup`; real paths `MedicalActionService.start`, `SubstanceService.inject`. Setup methods end in `markDirty` + `resync`; commands/gametests only.
+- Damage tuning subcommands (RigTuning, HumanoidRig, BalanceLog, AhfConfig) stay op-gated by the root.
 
 ## Eligibility (`body.api.Eligibility`)
 

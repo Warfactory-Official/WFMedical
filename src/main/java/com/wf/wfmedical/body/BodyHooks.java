@@ -1,9 +1,7 @@
 package com.wf.wfmedical.body;
 
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.wf.wflib.core.api.Hook;
 import com.wf.wflib.core.api.OrderedRegistry;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -59,10 +57,6 @@ public final class BodyHooks {
     /** {@code (viewer, target)} when a player starts tracking another, after the downed state. */
     public static final OrderedRegistry<BiConsumer<ServerPlayer, ServerPlayer>> START_TRACKING =
             OrderedRegistry.create("wfmedical start tracking");
-
-    /** Subcommands under {@code /wfmedical}; descending priority = listing order. */
-    public static final OrderedRegistry<Consumer<LiteralArgumentBuilder<CommandSourceStack>>> SUBCOMMANDS =
-            OrderedRegistry.create("wfmedical subcommands");
 
     private BodyHooks() {
     }
