@@ -35,3 +35,11 @@ _Avoid_: tick output, engine result
 **Kill hit**:
 Engine-issued lethal hit (bleed-out, overdose, give-up, asphyxia); bypasses armour.
 _Avoid_: death damage, finisher
+
+**Command root**:
+The `/wfmedical` command tree; each system contributes its own subcommands in priority order.
+_Avoid_: command registry, subcommand hook
+
+**Test setup**:
+Operator-driven state change that no gameplay path produces (force **Downed**, set blood, inject a drug), applied through the owning system so invariants hold.
+_Avoid_: cheat, debug write, raw setter
