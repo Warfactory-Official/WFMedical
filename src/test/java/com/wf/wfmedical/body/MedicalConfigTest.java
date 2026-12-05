@@ -1,6 +1,6 @@
 package com.wf.wfmedical.body;
 
-import com.wf.wfmedical.damage.DamageCategory;
+import com.wf.wfmedical.damage.api.DamageCategory;
 import com.wf.wfmedical.support.TestConfig;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;

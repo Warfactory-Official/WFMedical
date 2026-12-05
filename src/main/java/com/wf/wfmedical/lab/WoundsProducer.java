@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Round x launcher x range x garment (+ inserts) x limb: real {@code DamageEvents.resolveHit} on a seeded victim, then
+ * Round x launcher x range x garment (+ inserts) x limb: real {@code HitResolver.resolveHit} on a seeded victim, then
  * the untreated body forward. Params: {@code wound_samples=} (default 32), {@code armor=} glob, ranges default
  * {@code 0,100,300,800} unless {@code ranges=}. Damage = the round's direct hit; no headshot factor (WFMedical
  * claims the body, limb decides).

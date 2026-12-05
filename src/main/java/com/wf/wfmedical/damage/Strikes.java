@@ -1,5 +1,7 @@
 package com.wf.wfmedical.damage;
 
+import com.wf.wfmedical.damage.api.DamageCategory;
+
 import com.wf.ahf.part.HitboxPart;
 import com.wf.wflib.damage.api.StrikeContext;
 import com.wf.wflib.damage.api.ThreatKind;

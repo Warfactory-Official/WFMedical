@@ -8,7 +8,7 @@ import com.wf.wfmedical.body.MedicalProfile;
 import com.wf.wfmedical.body.PhysiologyParams;
 import com.wf.wfmedical.body.limb.LimbType;
 import com.wf.wfmedical.body.trauma.Trauma;
-import com.wf.wfmedical.damage.DamageEvents;
+import com.wf.wfmedical.damage.HitResolver;
 import com.wf.wflib.armor.api.ArmorOutcome;
 import com.wf.wflib.armor.api.ArmorSetups;
 import com.wf.wflib.armor.api.ArmorStacks;
@@ -30,7 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * One round hitting one limb through the real {@link DamageEvents#resolveHit} (WFLib per-limb armour, trauma
+ * One round hitting one limb through the real {@link HitResolver#resolveHit} (WFLib per-limb armour, trauma
  * generation, escalation), then the real body step forward untreated: {@code bleedAndRegen}, {@code advanceTrauma},
  * {@code settle} every {@code updateIntervalTicks}. Not simulated: stress, substances, wake-up, treatment.
  */
@@ -66,7 +66,7 @@ final class WoundModel {
         RoundDamageSource src = Rounds.source(level, p, null, null, threat, Vec3.ZERO, vel, 0L, vel,
                 RoundDamageSource.LIVE, List.of(limb.part()));
         MedicalProfile profile = new MedicalProfile(MedicalConfig.maxBloodMl());
-        DamageEvents.HurtResolution res = DamageEvents.resolveHit(victim, src, (float) (damage * damageScale), profile);
+        HitResolver.HurtResolution res = HitResolver.resolveHit(victim, src, (float) (damage * damageScale), profile);
         double wear = worn == null ? 0.0 : before - ArmorStacks.conditionFraction(worn);
         if (res.majorTrauma()) {
             return new Outcome(true, res.armor(), "major", false, false, wear,

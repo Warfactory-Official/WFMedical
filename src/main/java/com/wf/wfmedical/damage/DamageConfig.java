@@ -1,5 +1,7 @@
 package com.wf.wfmedical.damage;
 
+import com.wf.wfmedical.damage.api.DamageCategory;
+
 import com.wf.wfmedical.body.MedicalConfig;
 
 import java.util.HashMap;

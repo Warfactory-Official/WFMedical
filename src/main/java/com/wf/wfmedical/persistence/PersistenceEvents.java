@@ -1,17 +1,15 @@
 package com.wf.wfmedical.persistence;
 
-import com.wf.wfmedical.body.api.Eligibility;
 import com.wf.wfmedical.body.attachment.IMedicalData;
 import com.wf.wfmedical.body.attachment.MedicalAttachments;
 import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.DerivedStats;
-import com.wf.wfmedical.body.MedicalProfile;
 import com.wf.wfmedical.body.MedicalEffects;
 import com.wf.wfmedical.body.MedicalEngine;
-import com.wf.wfmedical.damage.DamageEvents;
+import com.wf.wfmedical.damage.api.HitOutcome;
+import com.wf.wfmedical.damage.api.HitOutcomes;
 import com.wf.wflib.armor.api.ArmorResolution;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -41,33 +39,12 @@ public final class PersistenceEvents {
         if (!(entity instanceof LivingEntity victim) || !OpenPersistenceCompat.isPersistentBody(victim)) {
             return;
         }
-        if (!handleMedicalHit(event, victim)) {
+        HitOutcome outcome = HitOutcomes.apply(victim, event.getSource(), event.getAmount());
+        if (!outcome.taken()) {
             ArmorResolution.applyToEvent(event);
+        } else if (outcome.dead()) {
+            event.setAmount(outcome.residualDamage(event.getAmount(), victim.getHealth()));
         }
-    }
-
-    /** @return true if the medical model took this hit */
-    private static boolean handleMedicalHit(LivingIncomingDamageEvent event, LivingEntity victim) {
-        DamageSource src = event.getSource();
-        float amount = event.getAmount();
-        IMedicalData data = MedicalAttachments.get(victim);
-        if (!Eligibility.hit(victim, data, src, amount)) {
-            return false;
-        }
-        MedicalProfile profile = data.getProfile();
-
-        DamageEvents.HurtResolution res = DamageEvents.resolveHit(victim, src, amount, profile);
-        if (res.majorTrauma()) {
-            profile.enterDeadState(false);
-            data.bumpRevision();
-            event.setAmount(Math.max(amount, victim.getHealth() + 1.0F));
-            return true;
-        }
-        if (res.traumaAdded()) {
-            profile.markDirty();
-            data.bumpRevision();
-        }
-        return true;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

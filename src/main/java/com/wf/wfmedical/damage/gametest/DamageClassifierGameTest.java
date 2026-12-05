@@ -1,7 +1,7 @@
 package com.wf.wfmedical.damage.gametest;
 
 import com.wf.wfmedical.WFMedical;
-import com.wf.wfmedical.damage.DamageCategory;
+import com.wf.wfmedical.damage.api.DamageCategory;
 import com.wf.wfmedical.damage.DamageClassifier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;

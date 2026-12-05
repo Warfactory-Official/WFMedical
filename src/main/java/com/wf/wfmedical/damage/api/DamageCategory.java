@@ -1,4 +1,4 @@
-package com.wf.wfmedical.damage;
+package com.wf.wfmedical.damage.api;
 
 import com.wf.ahf.hit.HitCategory;
 

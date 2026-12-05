@@ -17,7 +17,7 @@ Whether a hit, tick, treatment action, substance or stress step applies to a giv
 _Avoid_: exemption, immunity check, guard
 
 **Hit outcome**:
-What one resolved hit does to a **Medical body**: wounds, and any transition to **Downed** or dead.
+What one resolved hit does to a **Medical body**: wounds, and any transition to **Downed** or dead. Single module `damage.api.HitOutcomes`; seam `HitBody` (online player, **Persistent body**).
 _Avoid_: hurt result, damage result
 
 **Downed**:
