@@ -1,5 +1,6 @@
 package com.wf.wfmedical.substance;
 
+import com.wf.wfmedical.body.api.Eligibility;
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.attachment.IMedicalData;
 import com.wf.wfmedical.body.attachment.MedicalAttachments;
@@ -41,8 +42,7 @@ public final class SubstanceService {
         if (!MedicalConfig.enableInjectables()) {
             return false;
         }
-        if (target instanceof ServerPlayer tp
-                && (tp.isCreative() || tp.isSpectator()) && MedicalConfig.effectImmuneInCreative()) {
+        if (!Eligibility.substance(target)) {
             return false;
         }
         Substance live = Substances.get(substance.itemId());
@@ -115,9 +115,7 @@ public final class SubstanceService {
                 profile.getBloodMl(), profile.isOverdoseUnconscious(),
                 profile.isAsphyxiating() || profile.isAsphyxiaUnconscious(), profile.isUnconsciousLatched());
         if (target instanceof ServerPlayer tp) {
-            if (!((tp.isCreative() || tp.isSpectator()) && MedicalConfig.effectImmuneInCreative())) {
-                MedicalEffects.apply(tp, stats, MedicalConfig.manageNaturalRegen());
-            }
+            MedicalEffects.apply(tp, stats, MedicalConfig.manageNaturalRegen());
             BodyNetwork.sendFull(tp, profile);
             targetData.markSynced();
         } else {

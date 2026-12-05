@@ -1,0 +1,29 @@
+# WFMedical
+
+Per-limb wounds, bleeding, pain, drugs and treatment for players and the bodies they leave behind.
+
+## Language
+
+**Medical body**:
+A player or **Persistent body** that carries medical data.
+_Avoid_: subject, patient, target
+
+**Persistent body**:
+The body a logged-out player leaves in the world, still hittable and treatable.
+_Avoid_: offline player, corpse
+
+**Eligibility**:
+Whether a hit, tick, treatment action, substance or stress step applies to a given **Medical body**. Single module `body.api.Eligibility`.
+_Avoid_: exemption, immunity check, guard
+
+**Hit outcome**:
+What one resolved hit does to a **Medical body**: wounds, and any transition to **Downed** or dead.
+_Avoid_: hurt result, damage result
+
+**Downed**:
+A **Medical body** that is unconscious or incapacitated but not yet dead.
+_Avoid_: knocked out, KO
+
+**Medical tick**:
+One periodic advance of a **Medical body**: bleeding, regeneration, stress, trauma and downed timers.
+_Avoid_: engine step, update

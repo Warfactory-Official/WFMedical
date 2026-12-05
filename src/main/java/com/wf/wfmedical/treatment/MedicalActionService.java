@@ -1,5 +1,6 @@
 package com.wf.wfmedical.treatment;
 
+import com.wf.wfmedical.body.api.Eligibility;
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.api.MedicalState;
 import com.wf.wfmedical.body.attachment.IMedicalData;
@@ -40,7 +41,7 @@ public final class MedicalActionService {
         if (actor == null || itemId == null) {
             return false;
         }
-        if ((actor.isCreative() || actor.isSpectator()) && MedicalConfig.effectImmuneInCreative()) {
+        if (!Eligibility.treatment(actor)) {
             return false;
         }
         if (MedicalState.isHandsDisabled(actor)) {
@@ -297,7 +298,7 @@ public final class MedicalActionService {
         if (actor == null) {
             return false;
         }
-        if ((actor.isCreative() || actor.isSpectator()) && MedicalConfig.effectImmuneInCreative()) {
+        if (!Eligibility.treatment(actor)) {
             return false;
         }
         if (MedicalState.isHandsDisabled(actor)) {

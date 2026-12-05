@@ -82,7 +82,7 @@ public final class TestBodies {
         v.moveTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5, yaw, 0.0F);
         face(v, yaw);
         v.setPose(Pose.STANDING);
-        // Creative/spectator is skipped outright by onLivingHurt when effectImmuneInCreative is on.
+        // Survival: creative/spectator are Eligibility-exempt.
         v.setGameMode(GameType.SURVIVAL);
         v.setHealth(v.getMaxHealth());
         v.invulnerableTime = 0;

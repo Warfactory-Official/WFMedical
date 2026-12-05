@@ -2,6 +2,7 @@ package com.wf.wfmedical.body;
 
 import com.wf.ahf.config.AhfConfig;
 import com.wf.wfmedical.WFMedical;
+import com.wf.wfmedical.body.api.Eligibility;
 import com.wf.wfmedical.body.attachment.IMedicalData;
 import com.wf.wfmedical.body.attachment.MedicalAttachments;
 import com.wf.wfmedical.body.limb.Limb;
@@ -44,23 +45,18 @@ public final class MedicalEngine {
 
     private static void tickPlayer(ServerPlayer player, PhysiologyParams params, int interval) {
         IMedicalData data = MedicalAttachments.get(player);
-        if (data == null) {
-            return;
+        switch (Eligibility.tick(player, data)) {
+            case SKIP -> {
+                return;
+            }
+            case IMMUNE -> {
+                MedicalEffects.clear(player);
+                return;
+            }
+            case RUN -> {
+            }
         }
         MedicalProfile profile = data.getProfile();
-
-        if ((player.isCreative() || player.isSpectator()) && MedicalConfig.effectImmuneInCreative()) {
-            MedicalEffects.clear(player);
-            return;
-        }
-
-        if (player.getHealth() <= 0.0F) {
-            return;
-        }
-
-        if (!isActive(profile)) {
-            return;
-        }
 
         long nowTick = player.level().getGameTime();
 
@@ -344,7 +340,7 @@ public final class MedicalEngine {
     }
 
     public static void tickBreathing(ServerPlayer player, MedicalProfile profile) {
-        if ((player.isCreative() || player.isSpectator()) && MedicalConfig.effectImmuneInCreative()) {
+        if (Eligibility.exempt(player)) {
             if (profile.isAsphyxiating() || profile.isAsphyxiaUnconscious()) {
                 profile.clearAsphyxia();
                 profile.markDirty();
@@ -466,38 +462,6 @@ public final class MedicalEngine {
         if (killer != null && killer != player) {
             player.setLastHurtByPlayer(killer);
         }
-    }
-
-    private static boolean isActive(MedicalProfile profile) {
-        if (profile.isDirty() || profile.getPainSuppression() > 0.0F || profile.hasActiveTreatment()
-                || profile.getStress() > 0.0F) {
-            return true;
-        }
-        if (profile.getDrugLoad() > 0.0F || profile.isOverdoseUnconscious() || profile.getOverdoseUntilTick() > 0L
-                || profile.isUnconsciousLatched() || profile.getBlackoutGraceUntil() > 0L
-                || profile.anyLocalNumbing() || profile.getPainKoSince() > 0L || profile.isAdrenalineExhausted()
-                || profile.isAsphyxiating() || profile.isAsphyxiaUnconscious()
-                || profile.getStimulant() > 0.0F || profile.getClottingBoost() > 0.0F) {
-            return true;
-        }
-        DerivedStats c = profile.cached();
-        if (c.totalBleeding() > 0.0D || c.totalPain() > 0.0F || c.healthModifier() > 0.0F) {
-            return true;
-        }
-        if (profile.getBloodMl() < MedicalConfig.bloodLowFraction() * profile.getMaxBloodMl()) {
-            return true;
-        }
-        // A heart that has not settled back to resting still has to be brought down, and it drives the
-        // bleed rate while it is up.
-        if (Math.abs(profile.getHeartRate() - (float) MedicalConfig.heartRateResting()) > 0.5F) {
-            return true;
-        }
-        // Keep ticking a not-yet-full player so natural blood regen can top them back up to max (the
-        // blood-low check above only covers the deep-loss band; regen also needs to run in 60%..100%).
-        if (MedicalConfig.bloodRegenMlPerSecond() > 0.0D && profile.getBloodMl() < profile.getMaxBloodMl()) {
-            return true;
-        }
-        return c.state() != HealthState.HEALTHY;
     }
 
     /**
@@ -667,9 +631,7 @@ public final class MedicalEngine {
         if (player == null) {
             return;
         }
-        boolean applyEffects = !((player.isCreative() || player.isSpectator())
-                && MedicalConfig.effectImmuneInCreative());
-        resync(player, applyEffects);
+        resync(player, !Eligibility.exempt(player));
     }
 
     public static void resync(ServerPlayer player, boolean applyEffects) {

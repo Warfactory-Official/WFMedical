@@ -1,5 +1,7 @@
 package com.wf.wfmedical.damage;
 
+import net.minecraft.tags.DamageTypeTags;
+import com.wf.wfmedical.body.api.Eligibility;
 import com.wf.wfmedical.body.BalanceLog;
 import com.wf.wfmedical.body.BodyEvents;
 import com.wf.wfmedical.body.BodyHooks;
@@ -22,7 +24,6 @@ import com.wf.wflib.armor.api.ArmorOutcome;
 import com.wf.wflib.armor.api.ArmorResult;
 import com.wf.wfmedical.body.MedicalEngine;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -80,25 +81,13 @@ public final class DamageEvents {
 
     /** @return true if the medical model took this hit, so nothing else needs to answer for it */
     private static boolean handleMedicalHit(LivingIncomingDamageEvent event, ServerPlayer player) {
-        if ((player.isCreative() || player.isSpectator()) && MedicalConfig.effectImmuneInCreative()) {
-            return false;
-        }
-
         DamageSource src = event.getSource();
-        if (src != null && src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return false;
-        }
-
         IMedicalData data = MedicalAttachments.get(player);
-        if (data == null) {
+        float amount = event.getAmount();
+        if (!Eligibility.hit(player, data, src, amount)) {
             return false;
         }
         MedicalProfile profile = data.getProfile();
-
-        float amount = event.getAmount();
-        if (amount <= 0.0F) {
-            return false;
-        }
 
         recordDamagingPlayer(profile, src, player);
 

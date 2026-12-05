@@ -1,5 +1,6 @@
 package com.wf.wfmedical.persistence;
 
+import com.wf.wfmedical.body.api.Eligibility;
 import com.wf.wfmedical.body.attachment.IMedicalData;
 import com.wf.wfmedical.body.attachment.MedicalAttachments;
 import com.wf.wfmedical.body.MedicalConfig;
@@ -10,7 +11,6 @@ import com.wf.wfmedical.body.MedicalEngine;
 import com.wf.wfmedical.damage.DamageEvents;
 import com.wf.wflib.armor.api.ArmorResolution;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,11 +50,8 @@ public final class PersistenceEvents {
     private static boolean handleMedicalHit(LivingIncomingDamageEvent event, LivingEntity victim) {
         DamageSource src = event.getSource();
         float amount = event.getAmount();
-        if (src != null && src.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || amount <= 0.0F) {
-            return false;
-        }
         IMedicalData data = MedicalAttachments.get(victim);
-        if (data == null) {
+        if (!Eligibility.hit(victim, data, src, amount)) {
             return false;
         }
         MedicalProfile profile = data.getProfile();

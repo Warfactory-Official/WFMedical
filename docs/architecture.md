@@ -43,7 +43,22 @@
 | `START_TRACKING` | `OrderedRegistry<BiConsumer<viewer, target>>` | treatment (tourniquets, pose) |
 | `SUBCOMMANDS` | `OrderedRegistry<Consumer<root>>` | body 0, stress -100, substance -200, treatment -300, damage -400 |
 
-`body` names no other WFMedical system; `body.api` = `MedicalState`, `MedicalHealing` (dependent surface).
+`body` names no other WFMedical system; `body.api` = `MedicalState`, `MedicalHealing`, `Eligibility` (dependent surface).
+
+## Eligibility (`body.api.Eligibility`)
+
+| query | rule | used by |
+|---|---|---|
+| `exempt(Player)` | (creative \|\| spectator) && `effectImmuneInCreative` | heal clamp, breathing, resync, `treatment`, `substance` |
+| `exemptIn(GameType)` | `exempt` of the mode being entered | game-mode change |
+| `hit` | !exempt && !`BYPASSES_INVULNERABILITY` && data && amount>0; non-players never exempt | damage, persistence |
+| `tick` | no data => SKIP; exempt => IMMUNE (caller clears effects); dead or idle => SKIP; else RUN | `MedicalEngine.tickPlayer` |
+| `treatment(actor)` | !exempt(actor); target unchecked | `MedicalActionService` |
+| `substance(target)` | non-player or !exempt | `SubstanceService.inject` |
+| `stress` | stressEnabled && !(creative && immune) && data | `StressEvents` |
+
+- Gap: `stress` ignores spectator (FIXME in code).
+- Plain-value overloads unit-tested (`EligibilityTest`); config read only in `Player` overloads.
 
 ## Registries
 

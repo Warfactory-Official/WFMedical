@@ -1,5 +1,6 @@
 package com.wf.wfmedical.stress;
 
+import com.wf.wfmedical.body.api.Eligibility;
 import com.wf.wfmedical.body.attachment.IMedicalData;
 import com.wf.wfmedical.body.attachment.MedicalAttachments;
 import com.wf.wfmedical.body.PsyProtection;
@@ -32,11 +33,8 @@ public final class StressEvents {
 
     @Nullable
     private static MedicalProfile profile(ServerPlayer player) {
-        if (!MedicalConfig.stressEnabled() || player.isCreative() && MedicalConfig.effectImmuneInCreative()) {
-            return null;
-        }
         IMedicalData data = MedicalAttachments.get(player);
-        return data == null ? null : data.getProfile();
+        return Eligibility.stress(player, data) ? data.getProfile() : null;
     }
 
     private static void onNearMiss(RoundNearMissEvent event) {

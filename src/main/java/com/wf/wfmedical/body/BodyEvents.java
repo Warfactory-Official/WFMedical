@@ -1,5 +1,6 @@
 package com.wf.wfmedical.body;
 
+import com.wf.wfmedical.body.api.Eligibility;
 import com.wf.wfmedical.body.api.MedicalState;
 import com.wf.wfmedical.body.attachment.IMedicalData;
 import com.wf.wfmedical.body.attachment.MedicalAttachments;
@@ -10,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
@@ -74,7 +74,7 @@ public final class BodyEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if ((player.isCreative() || player.isSpectator()) && MedicalConfig.effectImmuneInCreative()) {
+        if (Eligibility.exempt(player)) {
             return;
         }
         IMedicalData data = MedicalAttachments.get(player);
@@ -214,10 +214,7 @@ public final class BodyEvents {
         if (data == null) {
             return;
         }
-        GameType next = event.getNewGameMode();
-        boolean immuneNext = (next == GameType.CREATIVE || next == GameType.SPECTATOR)
-                && MedicalConfig.effectImmuneInCreative();
-        if (immuneNext) {
+        if (Eligibility.exemptIn(event.getNewGameMode())) {
             MedicalEffects.clear(player);
         } else {
             MedicalEngine.resync(player, true);
