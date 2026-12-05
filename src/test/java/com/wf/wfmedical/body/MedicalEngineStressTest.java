@@ -27,25 +27,25 @@ class MedicalEngineStressTest {
     @Test
     void calmAndLitRecovers() {
         profile.setStress(0.8F);
-        MedicalEngine.stepStress(profile, LIT, INTERVAL, 1000L, P);
+        MedicalTick.stepStress(profile, LIT, INTERVAL, 1000L, P);
         assertTrue(profile.getStress() < 0.8F);
     }
 
     @Test
     void darknessHoldsStressWhereLightLowersIt() {
         profile.setStress(0.8F);
-        MedicalEngine.stepStress(profile, DARK, INTERVAL, 1000L, P);
+        MedicalTick.stepStress(profile, DARK, INTERVAL, 1000L, P);
         assertEquals(0.8F, profile.getStress());
-        MedicalEngine.stepStress(profile, 4, INTERVAL, 1000L, P);
+        MedicalTick.stepStress(profile, 4, INTERVAL, 1000L, P);
         assertEquals(0.8F, profile.getStress());
     }
 
     @Test
     void recoveryWaitsOutTheDelayAfterARise() {
         profile.addStress(0.5F, 1000L);
-        MedicalEngine.stepStress(profile, LIT, INTERVAL, 1099L, P);
+        MedicalTick.stepStress(profile, LIT, INTERVAL, 1099L, P);
         assertEquals(0.5F, profile.getStress());
-        MedicalEngine.stepStress(profile, LIT, INTERVAL, 1100L, P);
+        MedicalTick.stepStress(profile, LIT, INTERVAL, 1100L, P);
         assertTrue(profile.getStress() < 0.5F);
     }
 
@@ -54,7 +54,7 @@ class MedicalEngineStressTest {
         Fixtures.wound(profile, registry, LimbType.TORSO, "fracture", 1.0F);
         Fixtures.wound(profile, registry, LimbType.HEAD, "fracture", 1.0F);
         profile.recompute(PhysiologyParams.defaults());
-        MedicalEngine.stepStress(profile, LIT, INTERVAL, 5000L, P);
+        MedicalTick.stepStress(profile, LIT, INTERVAL, 5000L, P);
         assertTrue(profile.getStress() > 0.0F);
         assertEquals(5000L, profile.getStressRoseTick());
     }
@@ -62,7 +62,7 @@ class MedicalEngineStressTest {
     @Test
     void disabledPinsStressAtZero() {
         profile.setStress(0.7F);
-        MedicalEngine.stepStress(profile, LIT, INTERVAL, 1000L,
+        MedicalTick.stepStress(profile, LIT, INTERVAL, 1000L,
                 new Stress.Params(false, 0.15F, 0.03F, 0.004F, 0.05F, 100, 4, 0.015F, 3.0F, 0.35F, 1.0F));
         assertEquals(0.0F, profile.getStress());
     }

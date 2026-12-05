@@ -44,7 +44,7 @@ class MedicalEngineTest {
     private void advance(int ticks) {
         int interval = 5;
         for (int t = 0; t < ticks; t += interval) {
-            MedicalEngine.advanceTrauma(profile, interval);
+            MedicalTick.advanceTrauma(profile, interval);
         }
         profile.recompute(PARAMS);
     }
@@ -175,7 +175,7 @@ class MedicalEngineTest {
         void limbNumbingWearsOffAndDirtiesTheProfile() {
             profile.limb(LimbType.LEFT_ARM).setLocalNumbing(0.9F);
             profile.recompute(PARAMS);
-            MedicalEngine.advanceTrauma(profile, 5);
+            MedicalTick.advanceTrauma(profile, 5);
             assertTrue(profile.isDirty(), "decaying numbing changes perceived pain, so it must resync");
             advance(minutes(10));
             assertEquals(0.0F, profile.limb(LimbType.LEFT_ARM).getLocalNumbing(), EPS);
@@ -224,7 +224,7 @@ class MedicalEngineTest {
 
         @Test
         void aFullPlayerHasNoBleedOutProgress() {
-            MedicalEngine.updateDeathProgress(profile, PARAMS);
+            MedicalTick.updateDeathProgress(profile, PARAMS);
             assertEquals(0.0F, profile.getDeathProgress(), EPS);
         }
 
@@ -232,22 +232,22 @@ class MedicalEngineTest {
         void progressRunsFromTheUnconsciousBandToTheDeathBand() {
             double max = PARAMS.maxBloodMl();
             profile.setBloodMl(max * (1.0D - PARAMS.bloodUnconsciousLossFraction()));
-            MedicalEngine.updateDeathProgress(profile, PARAMS);
+            MedicalTick.updateDeathProgress(profile, PARAMS);
             assertEquals(0.0F, profile.getDeathProgress(), 1.0e-3F, "progress starts where downing starts");
 
             profile.setBloodMl(max * (1.0D - PARAMS.bloodDeathLossFraction()));
-            MedicalEngine.updateDeathProgress(profile, PARAMS);
+            MedicalTick.updateDeathProgress(profile, PARAMS);
             assertEquals(1.0F, profile.getDeathProgress(), 1.0e-3F, "and reaches 1 at the death fraction");
         }
 
         @Test
         void progressIsClampedAtBothEnds() {
             profile.setBloodMl(0.0D);
-            MedicalEngine.updateDeathProgress(profile, PARAMS);
+            MedicalTick.updateDeathProgress(profile, PARAMS);
             assertEquals(1.0F, profile.getDeathProgress(), EPS);
 
             profile.setBloodMl(PARAMS.maxBloodMl());
-            MedicalEngine.updateDeathProgress(profile, PARAMS);
+            MedicalTick.updateDeathProgress(profile, PARAMS);
             assertEquals(0.0F, profile.getDeathProgress(), EPS);
         }
 
@@ -256,7 +256,7 @@ class MedicalEngineTest {
             float last = -1.0F;
             for (int pct = 100; pct >= 0; pct -= 5) {
                 profile.setBloodMl(PARAMS.maxBloodMl() * pct / 100.0D);
-                MedicalEngine.updateDeathProgress(profile, PARAMS);
+                MedicalTick.updateDeathProgress(profile, PARAMS);
                 assertTrue(profile.getDeathProgress() >= last,
                         "progress went backwards at " + pct + "% blood");
                 last = profile.getDeathProgress();
@@ -269,7 +269,7 @@ class MedicalEngineTest {
 
         private void beat(int seconds) {
             for (int i = 0; i < seconds * 2; i++) {
-                MedicalEngine.advanceHeartRate(profile, PARAMS, 10);
+                MedicalTick.advanceHeartRate(profile, PARAMS, 10);
             }
         }
 
@@ -329,24 +329,24 @@ class MedicalEngineTest {
 
         @Test
         void anOtherwiseFineDownedPlayerScoresZeroAndCanWake() {
-            assertEquals(0.0D, MedicalEngine.wakeupScore(profile, stats(0.0F, 0.0D)), 1.0e-9D);
+            assertEquals(0.0D, MedicalTick.wakeupScore(profile, stats(0.0F, 0.0D)), 1.0e-9D);
         }
 
         @Test
         void everyContributorPushesTheScoreUp() {
-            double base = MedicalEngine.wakeupScore(profile, stats(0.0F, 0.0D));
+            double base = MedicalTick.wakeupScore(profile, stats(0.0F, 0.0D));
 
             profile.setBloodMl(profile.getMaxBloodMl() * 0.5D);
-            double withBlood = MedicalEngine.wakeupScore(profile, stats(0.0F, 0.0D));
+            double withBlood = MedicalTick.wakeupScore(profile, stats(0.0F, 0.0D));
             assertTrue(withBlood > base, "blood loss should keep you down");
 
             profile.setBloodMl(profile.getMaxBloodMl());
-            assertTrue(MedicalEngine.wakeupScore(profile, stats(1.0F, 0.0D)) > base, "pain should keep you down");
-            assertTrue(MedicalEngine.wakeupScore(profile, stats(0.0F, 10.0D)) > base,
+            assertTrue(MedicalTick.wakeupScore(profile, stats(1.0F, 0.0D)) > base, "pain should keep you down");
+            assertTrue(MedicalTick.wakeupScore(profile, stats(0.0F, 10.0D)) > base,
                     "an active bleed should keep you down");
 
             profile.setDrugLoad(3.0F);
-            assertTrue(MedicalEngine.wakeupScore(profile, stats(0.0F, 0.0D)) > base,
+            assertTrue(MedicalTick.wakeupScore(profile, stats(0.0F, 0.0D)) > base,
                     "a drug load should keep you down");
         }
 
@@ -354,15 +354,15 @@ class MedicalEngineTest {
         void theScoreIsNeverNegativeEvenWithAnOverfullProfile() {
             profile.setMaxBloodMl(1000.0D);
             profile.setBloodMl(1000.0D);
-            assertTrue(MedicalEngine.wakeupScore(profile, stats(0.0F, 0.0D)) >= 0.0D);
+            assertTrue(MedicalTick.wakeupScore(profile, stats(0.0F, 0.0D)) >= 0.0D);
         }
 
         @Test
         void treatingTheCauseLowersTheScore() {
             profile.setBloodMl(profile.getMaxBloodMl() * 0.4D);
-            double hurt = MedicalEngine.wakeupScore(profile, stats(0.8F, 5.0D));
+            double hurt = MedicalTick.wakeupScore(profile, stats(0.8F, 5.0D));
             profile.setBloodMl(profile.getMaxBloodMl());
-            double treated = MedicalEngine.wakeupScore(profile, stats(0.0F, 0.0D));
+            double treated = MedicalTick.wakeupScore(profile, stats(0.0F, 0.0D));
             assertTrue(treated < hurt, "a medic's work has to actually move the wake-up threshold");
         }
     }
@@ -375,7 +375,7 @@ class MedicalEngineTest {
             profile.recompute(PARAMS);
             assertFalse(profile.isDirty());
             for (int i = 0; i < 200; i++) {
-                MedicalEngine.advanceTrauma(profile, 5);
+                MedicalTick.advanceTrauma(profile, 5);
             }
             assertFalse(profile.isDirty(),
                     "a healthy player must not generate a sync packet every tick");

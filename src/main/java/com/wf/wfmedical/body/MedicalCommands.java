@@ -612,7 +612,7 @@ public final class MedicalCommands {
         sb.append("\n state: ").append(profile.getState())
                 .append("  isDowned: ").append(profile.isDowned());
         if (profile.getState() == HealthState.UNCONSCIOUS) {
-            double wake = MedicalEngine.wakeupScore(profile, stats);
+            double wake = MedicalTick.wakeupScore(profile, stats);
             double thr = MedicalConfig.wakeupScoreThreshold();
             String wakeInfo = "  wakeupScore=" + fmt(wake) + "/" + fmt(thr)
                     + (wake <= thr ? " (rolling " + fmt(MedicalConfig.wakeChance()) + " per recompute)" : " (too high to wake)")

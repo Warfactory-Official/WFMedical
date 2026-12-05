@@ -60,6 +60,33 @@
 - Gap: `stress` ignores spectator (FIXME in code).
 - Plain-value overloads unit-tested (`EligibilityTest`); config read only in `Player` overloads.
 
+## Medical tick
+
+`MedicalEngine.onPlayerTick` (owner thread, phase `(tickCount + uuid.hashCode()) mod interval`) -> `Eligibility.tick` -> `ACTIVE_TREATMENT.tick` -> `MedicalTick.run(data, params, Input)` -> apply `Result`.
+
+| `Input` | source |
+|---|---|
+| `nowTick`, `interval`, `light`, `psyPass`, `health` | level time, config, eye-pos light, `PsyProtection`, entity |
+| `wakeRoll` | `player.getRandom()::nextFloat`; drawn only when a wake attempt is reached |
+
+`run` order: bleed/regen -> stress -> revive grace -> trauma -> substances -> wake -> `wasDirty` read -> settle -> bleed-out kill -> arm weakness -> revision bump -> downed reconcile.
+
+| `Result` | edge action | order |
+|---|---|---|
+| `effects` (`Potion`, `SetHealth`) | `addEffect`, `setHealth` | 1 |
+| `before`/`after` | `BalanceLog`, `AhfConfig.logHitDetection` | 2 |
+| `kills` | cancel treatment, credit, `player.hurt(source, MAX)` | 3 |
+| `wasDirty` | `MedicalEffects.apply` | 4 |
+| `sync` | `BodyNetwork.syncTo`, `markSynced` | 5 |
+| `downedBroadcast` | `broadcastDowned`, `MedicalStance.downed` | 6 |
+
+- `wasDirty` read before settle; dirt raised by settle waits for next tick (no bump).
+- Kill: profile `enterDeadState` inside `run`; hurt deferred to edge. `BLEEDING_OUT` never follows `OVERDOSE` in one result (health treated 0).
+- Kill hits bypass armour (`DamageSources`, `bypasses_armor` tag).
+- No entity/level/network in `MedicalTick`; same-level lookup only in `creditLastDamagingPlayer` (edge).
+- `resync`: `MedicalTick.reconcileDownedBroadcast` shared.
+- Tests: `MedicalTickTest` (ordering, dirty, revision, kills); `MedicalEngineSchedulerTest` (phase, via `run`).
+
 ## Registries
 
 | registry | key | filled in |

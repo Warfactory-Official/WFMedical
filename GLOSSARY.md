@@ -25,5 +25,13 @@ A **Medical body** that is unconscious or incapacitated but not yet dead.
 _Avoid_: knocked out, KO
 
 **Medical tick**:
-One periodic advance of a **Medical body**: bleeding, regeneration, stress, trauma and downed timers.
+One periodic advance of a **Medical body**: bleeding, regeneration, stress, trauma and downed timers. Function `MedicalTick.run` returns a **Tick result**; `MedicalEngine` applies it.
 _Avoid_: engine step, update
+
+**Tick result**:
+What one **Medical tick** asks the entity edge to do: new stats, dirty-before-settle flag, sync flag, downed-broadcast change, ordered effects, **Kill hits**.
+_Avoid_: tick output, engine result
+
+**Kill hit**:
+Engine-issued lethal hit (bleed-out, overdose, give-up, asphyxia); bypasses armour.
+_Avoid_: death damage, finisher

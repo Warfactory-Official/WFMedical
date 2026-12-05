@@ -1,5 +1,6 @@
 package com.wf.wfmedical.damage;
 
+import com.wf.wfmedical.body.MedicalTick;
 import com.wf.wfmedical.body.HealthState;
 import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.MedicalEngine;
@@ -161,9 +162,9 @@ class BalanceTargetsTest {
         }
         long tick = 0;
         while (p.recompute(params).state() != HealthState.DEAD && tick < 20 * 60 * 30) {
-            MedicalEngine.bleedAndRegen(p, params, 20);
+            MedicalTick.bleedAndRegen(p, params, 20);
             p.markDirty();
-            MedicalEngine.settle(p, params, tick);
+            MedicalTick.settle(p, params, tick);
             tick += 20;
             p.recompute(params);
         }

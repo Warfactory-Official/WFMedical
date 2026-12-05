@@ -1,5 +1,6 @@
 package com.wf.wfmedical.lab;
 
+import com.wf.wfmedical.body.MedicalTick;
 import com.wf.wfmedical.body.HealthState;
 import com.wf.wfmedical.body.DerivedStats;
 import com.wf.wfmedical.body.MedicalConfig;
@@ -109,7 +110,7 @@ final class WoundModel {
     static Sim run(MedicalProfile profile, PhysiologyParams params) {
         int interval = Math.max(1, MedicalConfig.updateIntervalTicks());
         long tick = 0;
-        DerivedStats stats = MedicalEngine.settle(profile, params, tick);
+        DerivedStats stats = MedicalTick.settle(profile, params, tick);
         double incap = Double.NaN;
         double death = Double.NaN;
         double bleed0 = stats.totalBleeding();
@@ -125,10 +126,10 @@ final class WoundModel {
                 death = tick / 20.0;
                 break;
             }
-            MedicalEngine.bleedAndRegen(profile, params, interval);
-            MedicalEngine.advanceTrauma(profile, interval);
+            MedicalTick.bleedAndRegen(profile, params, interval);
+            MedicalTick.advanceTrauma(profile, interval);
             tick += interval;
-            stats = MedicalEngine.settle(profile, params, tick);
+            stats = MedicalTick.settle(profile, params, tick);
         }
         return new Sim(incap, death, bleed0, pain0, maxHp0, state0);
     }

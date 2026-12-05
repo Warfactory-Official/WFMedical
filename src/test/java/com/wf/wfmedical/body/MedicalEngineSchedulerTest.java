@@ -1,5 +1,6 @@
 package com.wf.wfmedical.body;
 
+import com.wf.wfmedical.body.attachment.MedicalData;
 import com.wf.wfmedical.body.limb.LimbType;
 import com.wf.wfmedical.support.Fixtures;
 import com.wf.wfmedical.support.TestConfig;
@@ -32,10 +33,14 @@ class MedicalEngineSchedulerTest {
         return p;
     }
 
-    private static void step(MedicalProfile p, PhysiologyParams params, long now) {
-        MedicalEngine.bleedAndRegen(p, params, INTERVAL);
-        MedicalEngine.advanceTrauma(p, INTERVAL);
-        MedicalEngine.settle(p, params, now);
+    private static MedicalData data(MedicalProfile p) {
+        MedicalData d = new MedicalData();
+        d.setProfile(p);
+        return d;
+    }
+
+    private static void step(MedicalData d, PhysiologyParams params, long now) {
+        MedicalTick.run(d, params, new MedicalTick.Input(now, INTERVAL, 15, 1.0F, 20.0F, () -> 1.0F));
     }
 
     @Test
@@ -43,7 +48,7 @@ class MedicalEngineSchedulerTest {
         for (int i = 0; i < 50; i++) {
             int n = 0;
             for (int t = 0; t < INTERVAL * 7; t++) {
-                if (MedicalEngine.due(t, id(i), INTERVAL)) {
+                if (MedicalTick.due(t, id(i), INTERVAL)) {
                     n++;
                 }
             }
@@ -57,7 +62,7 @@ class MedicalEngineSchedulerTest {
         int[] perTick = new int[INTERVAL];
         for (int i = 0; i < players; i++) {
             for (int t = 0; t < INTERVAL; t++) {
-                if (MedicalEngine.due(t, id(i), INTERVAL)) {
+                if (MedicalTick.due(t, id(i), INTERVAL)) {
                     perTick[t]++;
                 }
             }
@@ -74,9 +79,11 @@ class MedicalEngineSchedulerTest {
         PhysiologyParams params = Fixtures.params();
         MedicalProfile a = woundedProfile();
         MedicalProfile b = woundedProfile();
+        MedicalData da = data(a);
+        MedicalData db = data(b);
         for (int k = 0; k < 40; k++) {
-            step(a, params, k * INTERVAL);
-            step(b, params, k * INTERVAL + 3);
+            step(da, params, k * INTERVAL);
+            step(db, params, k * INTERVAL + 3);
         }
         assertEquals(a.getBloodMl(), b.getBloodMl());
         assertEquals(a.getHeartRate(), b.getHeartRate());
@@ -88,10 +95,10 @@ class MedicalEngineSchedulerTest {
         PhysiologyParams params = Fixtures.params();
         int serverTicks = 2000;
         for (int n : new int[] {1, 20, 100}) {
-            MedicalProfile[] ps = new MedicalProfile[n];
+            MedicalData[] ps = new MedicalData[n];
             UUID[] ids = new UUID[n];
             for (int i = 0; i < n; i++) {
-                ps[i] = woundedProfile();
+                ps[i] = data(woundedProfile());
                 ids[i] = id(i);
             }
             long[] r = new long[3];
@@ -127,7 +134,7 @@ class MedicalEngineSchedulerTest {
                 for (int t = 0; t < serverTicks; t++) {
                     for (int i = 0; i < n; i++) {
                         int interval = Math.max(1, MedicalConfig.updateIntervalTicks());
-                        if (!MedicalEngine.due(t, ids[i], interval)) {
+                        if (!MedicalTick.due(t, ids[i], interval)) {
                             continue;
                         }
                         step(ps[i], MedicalConfig.toPhysiologyParams(), t);
