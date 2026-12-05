@@ -1,12 +1,15 @@
 package com.wf.wfmedical.damage;
 
+import com.wf.wfmedical.damage.api.DamageCategory;
+
 import com.wf.wfmedical.body.HealthState;
 import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.MedicalEngine;
 import com.wf.wfmedical.body.MedicalProfile;
 import com.wf.wfmedical.body.PhysiologyParams;
 import com.wf.wfmedical.body.limb.LimbType;
-import com.wf.wfmedical.body.trauma.TraumaTypes;
+import com.wf.wfmedical.damage.api.HitOutcomes;
+import com.wf.wfmedical.support.FakeHitBody;
 import com.wf.wfmedical.support.Fixtures;
 import com.wf.wfmedical.support.TestConfig;
 import com.wf.wflib.armor.api.ArmorOutcome;
@@ -36,7 +39,6 @@ class BalanceTargetsTest {
             {LimbType.HEAD}, {LimbType.TORSO},
             {LimbType.LEFT_ARM, LimbType.RIGHT_ARM}, {LimbType.LEFT_LEG, LimbType.RIGHT_LEG}};
 
-    private TraumaTypes.Table registry;
     private PhysiologyParams params;
 
     @BeforeAll
@@ -47,53 +49,43 @@ class BalanceTargetsTest {
     private record Fight(int shotsToDown, int shotsToDead, boolean deadByHit) {
     }
 
-    private MedicalProfile fresh() {
-        registry = Fixtures.registry();
+    private FakeHitBody fresh(long seed) {
         params = MedicalConfig.toPhysiologyParams();
-        return new MedicalProfile(params.maxBloodMl());
+        return new FakeHitBody(seed);
     }
 
-    private HealthState hit(MedicalProfile p, LimbType limb, ArmorOutcome o, float through, float absorbed,
-                            RandomSource rand, boolean[] dead) {
-        boolean wasDowned = p.isDowned();
-        if (!wasDowned) {
-            p.setDownedHitEnergy(0.0F);
-        }
-        DamageEvents.applyLimbTrauma(DamageCategory.BALLISTIC, o, limb, through, absorbed, p, registry, 0L, rand);
-        if (wasDowned) {
-            float e = (through + (o == ArmorOutcome.REDUCED ? absorbed * (float) MedicalConfig.armorSpallFraction() : 0.0F)) * (limb == LimbType.HEAD ? (float) MedicalConfig.downedHeadMultiplier() : 1.0F);
-            p.setDownedHitEnergy(p.getDownedHitEnergy() + e);
-            if (MedicalConfig.downedFinishEnergy() > 0 && p.getDownedHitEnergy() >= MedicalConfig.downedFinishEnergy()) {
-                dead[0] = true;
-            }
-        }
-        // The instant-kill gate in resolveHit.
-        if (o != ArmorOutcome.STOPPED && through >= MedicalConfig.maxHealthPoints()
-                * DamageConfig.majorTraumaFraction(DamageCategory.BALLISTIC)) {
+    private HealthState hit(FakeHitBody body, LimbType limb, ArmorOutcome o, float through, float absorbed,
+                            boolean[] dead) {
+        body.limbs = new LimbType[]{limb};
+        body.outcome = o;
+        body.through = through;
+        body.absorbed = absorbed;
+        if (HitOutcomes.apply(body, body.ballistic()).dead()) {
             dead[0] = true;
         }
-        p.markDirty();
-        return p.recompute(params).state();
+        body.profile.markDirty();
+        return body.profile.recompute(params).state();
     }
 
     @Test
     void headDiag() {
-        MedicalProfile p = fresh();
+        FakeHitBody body = fresh(1);
+        MedicalProfile p = body.profile;
         boolean[] dead = {false};
-        HealthState s = hit(p, LimbType.HEAD, ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, Fixtures.rand(1), dead);
+        HealthState s = hit(body, LimbType.HEAD, ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, dead);
         System.out.println("HEADDIAG state=" + s + " effMax=" + p.cached().effectiveMaxHealth() + " pain="
                 + p.cached().systemicPain() + " instakill=" + params.headDepletionInstakill());
     }
 
     /** Shoot one body zone repeatedly until dead, counting shots to down and to death. */
     private Fight shootZone(LimbType[] zone, ArmorOutcome o, float through, float absorbed, long seed) {
-        MedicalProfile p = fresh();
+        FakeHitBody body = fresh(seed);
         RandomSource rand = Fixtures.rand(seed);
         boolean[] dead = {false};
         int down = -1;
         for (int shot = 1; shot <= 40; shot++) {
             LimbType limb = zone[rand.nextInt(zone.length)];
-            HealthState s = hit(p, limb, o, through, absorbed, rand, dead);
+            HealthState s = hit(body, limb, o, through, absorbed, dead);
             if (down < 0 && s.ordinal() >= HealthState.UNCONSCIOUS.ordinal()) {
                 down = shot;
             }
@@ -110,7 +102,7 @@ class BalanceTargetsTest {
         int downIn5 = 0;
         for (int t = 0; t < trials; t++) {
             RandomSource rand = Fixtures.rand(1000 + t);
-            MedicalProfile p = fresh();
+            FakeHitBody body = fresh(1000 + t);
             boolean[] dead = {false};
             int down = -1;
             int death = -1;
@@ -122,7 +114,7 @@ class BalanceTargetsTest {
                 }
                 LimbType[] zone = ZONES[z];
                 LimbType limb = zone[rand.nextInt(zone.length)];
-                HealthState s = hit(p, limb, o, through, absorbed, rand, dead);
+                HealthState s = hit(body, limb, o, through, absorbed, dead);
                 if (down < 0 && s.ordinal() >= HealthState.UNCONSCIOUS.ordinal()) {
                     down = shot;
                 }
@@ -148,12 +140,13 @@ class BalanceTargetsTest {
 
     /** Seconds from going down to bleeding out, no help and no more hits. */
     private double bleedoutSeconds(LimbType[] zone, int shots) {
-        MedicalProfile p = fresh();
+        FakeHitBody body = fresh(7);
+        MedicalProfile p = body.profile;
         RandomSource rand = Fixtures.rand(7);
         boolean[] dead = {false};
         int n = 0;
         while (!p.isDowned() && n < 20) {
-            hit(p, zone[rand.nextInt(zone.length)], ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, rand, dead);
+            hit(body, zone[rand.nextInt(zone.length)], ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, dead);
             n++;
         }
         if (!p.isDowned()) {
@@ -196,13 +189,14 @@ class BalanceTargetsTest {
             sb.append(String.format("%-18s  centre-mass fight: down in %.1f shots, dead in %.1f, P(down<=5)=%.2f%n", "", r[0], r[1], r[2]));
         }
         for (LimbType lt : new LimbType[]{LimbType.LEFT_ARM, LimbType.LEFT_LEG}) {
-            MedicalProfile p = fresh();
+            FakeHitBody body = fresh(3);
+            MedicalProfile p = body.profile;
             boolean[] dead = {false};
             int n = 0;
             float cap = MedicalConfig.healthShare(lt) * MedicalConfig.maxHealthPoints();
             while (n < 20) {
                 n++;
-                hit(p, lt, ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, Fixtures.rand(3), dead);
+                hit(body, lt, ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, dead);
                 if (p.limb(lt).getCachedHealthReduction() >= cap) {
                     break;
                 }
@@ -241,13 +235,14 @@ class BalanceTargetsTest {
     @Test
     void limbsAreWreckedInAboutTwoHits() {
         for (LimbType lt : new LimbType[]{LimbType.LEFT_ARM, LimbType.LEFT_LEG}) {
-            MedicalProfile p = fresh();
+            FakeHitBody body = fresh(3);
+            MedicalProfile p = body.profile;
             boolean[] dead = {false};
             float cap = MedicalConfig.healthShare(lt) * MedicalConfig.maxHealthPoints();
             int n = 0;
             do {
                 n++;
-                hit(p, lt, ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, Fixtures.rand(3), dead);
+                hit(body, lt, ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, dead);
             } while (p.limb(lt).getCachedHealthReduction() < cap && n < 20);
             assertTrue(n >= 1 && n <= 3, lt + " disabled in " + n);
         }

@@ -97,9 +97,22 @@
 | `ServerTickEvent.Post` | NORMAL | `MedicalEngine.onServerTick` (every `updateIntervalTicks`) | body |
 | `PlayerTickEvent.Post` | NORMAL | `MedicalEngine.tickBreathing` (every tick) | body |
 
-`onLivingHurt`: `DamageClassifier` -> AHF limbs (`Strikes.parts` first) -> `ArmorResolution.resolve` (wflib `ArmorResolution`, `ArmorOutcome`) -> instakill if `outcome != STOPPED && canInstakillOnImpact && through >= maxHealthPoints * majorTraumaFraction` -> `TraumaGenerator` / `TraumaEscalation` per limb, energy chained by `penetrationEnergyFalloff`. Hit not taken (creative, bypass, no data) => wflib `ArmorResolution.applyToEvent`.
+`onLivingHurt` / `onPersistentBodyHurt`: `HitOutcomes.apply(victim, src, amount)` -> `HitOutcome`; player: taken => `event.setAmount(outcome.residualDamage(..))`; persistent body: only `dead` sets amount (wounds leave vanilla damage: no engine, hp is what kills); not taken (creative, bypass, no data) => wflib `ArmorResolution.applyToEvent`.
 
-- `ArmorOutcome.STOPPED` => vanilla damage `min(15%, 1)`; else 0.
+## Hit outcome (`damage.api.HitOutcomes`)
+
+| piece | role |
+|---|---|
+| `HitOutcomes.apply(LivingEntity, DamageSource, float)` | live entry: `Eligibility.hit` -> `Hit` (`DamageClassifier`, attacker) -> `LiveBody.of` |
+| `HitOutcomes.apply(HitBody, Hit)` | seam; unit-tested with `FakeHitBody` |
+| `HitBody` adapters | `PlayerBody`, `PersistentBody` (`LiveBody` base); differ only: `cancelTreatment`, `react`, `die`, `resync` |
+| `HitOutcome(taken, dead, wounded, armor)` | `residualDamage`: dead => `max(amount, health+1)`; wounded => `STOPPED ? min(15%,1) : 0`; else unchanged |
+| `HitSequence` | order below |
+| `HitResolver` | wound model: `pickLimbs` -> `ArmorResolution.resolve` -> instakill if `outcome != STOPPED && canInstakillOnImpact && through >= maxHealthPoints * majorTraumaFraction` (Resolve => downed instead) -> `TraumaGenerator` / `TraumaEscalation` per limb, energy chained by `penetrationEnergyFalloff` |
+
+- `HitSequence`: record attacker -> downed? -> `HitResolver` -> downed finish (attacker only) -> `BalanceLog` -> dead: `die` | `cancelTreatment` -> `react` (conscious, impact category) -> `resync` on wound.
+- `PersistentBody`: `react`/`cancelTreatment` no-op (no live player; treatment state belongs to the acting player); `die` = dead state + revision; `resync` = revision only (no engine => no recompute).
+- `HitResolver.resolveHit` public for WFLabs only.
 
 ## Data
 

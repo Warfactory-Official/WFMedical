@@ -6,7 +6,7 @@ import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.MedicalEngine;
 import com.wf.wfmedical.body.MedicalProfile;
 import com.wf.wfmedical.body.PhysiologyParams;
-import com.wf.wfmedical.damage.DamageEvents;
+import com.wf.wfmedical.damage.HitResolver;
 import com.wf.wflib.armor.api.ArmorSetups;
 import com.wf.wflib.armor.api.ArmorStacks;
 import com.wf.wflib.labs.api.LabContents;
@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * Damaging hazards on a player body over an exposure: one real {@code DamageEvents.resolveHit} per hit interval (limb
+ * Damaging hazards on a player body over an exposure: one real {@code HitResolver.resolveHit} per hit interval (limb
  * picked by the real hit sampler, armour per limb, wear applied), the body stepping in between, then untreated to
  * incapacitation / death. Params: {@code durations=} s (default 10,30,120), {@code wound_samples=} (default 4),
  * {@code armor=} glob, {@code inserts=1} adds plate-filled sets. Radiation, anomalies, psy, EMP and item hazards
@@ -148,7 +148,7 @@ public final class HazardsProducer implements LabProducer {
             boolean dead = false;
             DerivedStats stats = MedicalEngine.settle(profile, params, 0);
             for (long k = 0; k < hits && after > 0.0 && !dead; k++) {
-                DamageEvents.HurtResolution res = DamageEvents.resolveHit(victim, src, (float) after, profile);
+                HitResolver.HurtResolution res = HitResolver.resolveHit(victim, src, (float) after, profile);
                 if (res.majorTrauma()) {
                     major++;
                     incap = 0;

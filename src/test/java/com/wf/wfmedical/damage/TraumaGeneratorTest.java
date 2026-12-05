@@ -1,5 +1,7 @@
 package com.wf.wfmedical.damage;
 
+import com.wf.wfmedical.damage.api.DamageCategory;
+
 import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.limb.LimbType;
 import com.wf.wfmedical.body.trauma.Trauma;

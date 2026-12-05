@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * The whole stack on the JVM: launcher dispersion ({@code Rounds.spread}) onto a posed body ({@link HitZones}: AHF rig
  * OBBs), flight ({@code RoundArc}), cover ({@code Ricochet} / {@code BlockPen}), armour and wounds
- * ({@code DamageEvents.resolveHit}), untreated body. Wound columns are conditional on the round perforating the
+ * ({@code HitResolver.resolveHit}), untreated body. Wound columns are conditional on the round perforating the
  * cover. Limb rows: {@code p_hit} = share of shots whose first struck part is the limb, {@code *_total} =
  * {@code p_hit x p_cover_perforate x p}. Row {@code limb=all}: {@code p_hit} = share hitting any part, probabilities
  * weighted by the part shares (conditional on a hit), {@code *_total} summed over the six limbs (a limb the garment

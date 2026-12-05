@@ -7,7 +7,7 @@ import com.wf.wfmedical.damage.Strikes;
 import com.wf.wfmedical.body.gametest.TestBodies;
 import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.MedicalProfile;
-import com.wf.wfmedical.damage.DamageCategory;
+import com.wf.wfmedical.damage.api.DamageCategory;
 import com.wf.wfmedical.damage.DamageClassifier;
 import com.wf.wfmedical.body.limb.LimbType;
 import com.wf.wfmedical.body.trauma.Trauma;

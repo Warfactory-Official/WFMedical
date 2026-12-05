@@ -1,5 +1,7 @@
 package com.wf.wfmedical.damage;
 
+import com.wf.wfmedical.damage.api.DamageCategory;
+
 import com.wf.ahf.hit.HitCategory;
 import com.wf.wfmedical.support.TestConfig;
 import net.minecraft.core.Holder;
