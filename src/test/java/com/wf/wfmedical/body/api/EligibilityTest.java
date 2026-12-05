@@ -44,12 +44,12 @@ class EligibilityTest {
     }
 
     @Test
-    void stressExemptsCreativeOnly() {
-        assertTrue(Eligibility.stress(true, false, true, true));
-        assertFalse(Eligibility.stress(false, false, true, true));
-        assertFalse(Eligibility.stress(true, true, true, true));
-        assertTrue(Eligibility.stress(true, true, false, true));
-        assertFalse(Eligibility.stress(true, false, true, false));
+    void stressFollowsExempt() {
+        assertTrue(Eligibility.stress(true, false, true));
+        assertFalse(Eligibility.stress(false, false, true));
+        assertFalse(Eligibility.stress(true, true, true));
+        assertFalse(Eligibility.stress(true, false, false));
+        assertFalse(Eligibility.stress(true, Eligibility.exempt(false, true, true), true));
     }
 
     @Test

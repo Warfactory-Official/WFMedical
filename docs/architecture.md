@@ -55,9 +55,8 @@
 | `tick` | no data => SKIP; exempt => IMMUNE (caller clears effects); dead or idle => SKIP; else RUN | `MedicalEngine.tickPlayer` |
 | `treatment(actor)` | !exempt(actor); target unchecked | `MedicalActionService` |
 | `substance(target)` | non-player or !exempt | `SubstanceService.inject` |
-| `stress` | stressEnabled && !(creative && immune) && data | `StressEvents` |
+| `stress` | stressEnabled && !exempt && data | `StressEvents` |
 
-- Gap: `stress` ignores spectator (FIXME in code).
 - Plain-value overloads unit-tested (`EligibilityTest`); config read only in `Player` overloads.
 
 ## Registries

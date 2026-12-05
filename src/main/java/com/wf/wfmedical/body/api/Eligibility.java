@@ -78,14 +78,12 @@ public final class Eligibility {
         return !(target instanceof Player p) || !exempt(p);
     }
 
-    public static boolean stress(boolean enabled, boolean creative, boolean immuneInCreative, boolean hasData) {
-        return enabled && !(creative && immuneInCreative) && hasData;
+    public static boolean stress(boolean enabled, boolean exempt, boolean hasData) {
+        return enabled && !exempt && hasData;
     }
 
-    // FIXME: spectator not exempt (hit/tick/treatment/substance all exempt it): spectator accrues stress the tick skips.
     public static boolean stress(Player player, @Nullable IMedicalData data) {
-        return stress(MedicalConfig.stressEnabled(), player.isCreative(), MedicalConfig.effectImmuneInCreative(),
-                data != null);
+        return stress(MedicalConfig.stressEnabled(), exempt(player), data != null);
     }
 
     /** Idle profiles skip {@link #tick}. */
