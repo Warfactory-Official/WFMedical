@@ -26,18 +26,19 @@ import java.util.function.Supplier;
 public final class MedicalDefinitions {
 
     public static final String FILE_NAME = "wfmedical_definitions.toml";
+    public static final String CONFIG_FILE = "wfmedical/definitions.toml";
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private MedicalDefinitions() {
     }
 
     /**
-     * One table of {@code configDir/wfmedical_definitions.toml} (written from the bundled copy when absent).
+     * One table of {@code configDir/wfmedical/definitions.toml} (written from the bundled copy when absent).
      * Unreadable file, parse error or duplicate key => {@code defaults} (ERROR logged); empty table => {@code defaults}.
      */
     public static <T> T load(Path configDir, String table, Function<Config, T> read, Predicate<T> isEmpty,
                              Supplier<T> defaults) {
-        Path file = configDir.resolve(FILE_NAME);
+        Path file = configDir.resolve(CONFIG_FILE);
         T out = null;
         try {
             if (!Files.exists(file)) {
@@ -51,7 +52,7 @@ public final class MedicalDefinitions {
                 out = read.apply(root);
             }
         } catch (Exception e) {
-            LOGGER.error("[wfmedical] Failed to load [[{}]] from {} - using hardcoded defaults", table, FILE_NAME, e);
+            LOGGER.error("[wfmedical] Failed to load [[{}]] from {} - using hardcoded defaults", table, CONFIG_FILE, e);
             out = null;
         }
         return out == null || isEmpty.test(out) ? defaults.get() : out;
@@ -72,7 +73,7 @@ public final class MedicalDefinitions {
                 return;
             }
             Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
-            LOGGER.info("[wfmedical] Wrote default {} to {}", FILE_NAME, target);
+            LOGGER.info("[wfmedical] Wrote default {} to {}", CONFIG_FILE, target);
         }
     }
 

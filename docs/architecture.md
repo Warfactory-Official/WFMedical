@@ -2,7 +2,7 @@
 
 ## Systems
 
-`com.wf.wfmedical.<sys>`; entry `<sys>/<Sys>System implements MedicalSystem` (wflib `WFSystem`). On/off: `config/wfmedical-systems.toml` `[systems]`.
+`com.wf.wfmedical.<sys>`; entry `<sys>/<Sys>System implements MedicalSystem` (wflib `WFSystem`). On/off: `config/wfmedical/systems.toml` `[systems]`.
 
 | system | mandatory | `requires()` | off => |
 |---|---|---|---|
@@ -53,7 +53,7 @@
 | `treatment.Treatments.TREATMENTS` | item RL | `TreatmentSystem.register` |
 | `substance.Substances.SUBSTANCES` | item RL | `SubstanceSystem.register` |
 
-- Source `config/wfmedical_definitions.toml` (bundled copy written when absent); `MedicalDefinitions.load` per table.
+- Source `config/wfmedical/definitions.toml` (bundled copy written when absent); `MedicalDefinitions.load` per table.
 - Per table: unreadable / parse error / bad RL / duplicate key => that table's hard-coded defaults, ERROR logged; empty => defaults.
 - Freeze `FMLLoadCompleteEvent` (wflib `freezeAll`); no runtime reload.
 - Pure code takes `TraumaTypes.Lookup`: `LIVE` in game, `Table` in tests and parsing.
@@ -64,9 +64,9 @@
 
 | file | spec | reads |
 |---|---|---|
-| `wfmedical-common.toml` | `MedicalConfig.SPEC` | `MedicalConfig.*`; damage keys via `damage.DamageConfig` |
-| `wfmedical-client.toml` | `MedicalClientConfig.SPEC` | `MedicalClientConfig.*` |
-| `wfmedical-systems.toml` | STARTUP, kernel | `WFSystems` |
+| `wfmedical/common.toml` | `MedicalConfig.SPEC` | `MedicalConfig.*`; damage keys via `damage.DamageConfig` |
+| `wfmedical/client.toml` | `MedicalClientConfig.SPEC` | `MedicalClientConfig.*` |
+| `wfmedical/systems.toml` | STARTUP, kernel | `WFSystems` |
 
 - Accessors read an immutable `Values` snapshot built on `ModConfigEvent.Loading`/`Reloading`; `stressParams()`, `toPhysiologyParams()`, self-only map built once per snapshot.
 - Programmatic `ConfigValue.set` => `MedicalConfig.rebuild()` (gametests, `TestConfig`).

@@ -1,6 +1,6 @@
 # Configuration Reference
 
-## `MedicalConfig` – COMMON config (`wfmedical-common.toml`)
+## `MedicalConfig` – COMMON config (`wfmedical/common.toml`)
 
 Registered via `MedicalConfig.register(ModLoadingContext)` during mod construction. All values are server-authoritative; the client uses the synced snapshot from `MedicalSyncPacket`.
 
@@ -50,7 +50,7 @@ Registered via `MedicalConfig.register(ModLoadingContext)` during mod constructi
 | `stressSuppressionRange` | `3.0` | Blocks; gain falls linearly to 0 (capped by WFLib `rounds.nearMissRadius`). |
 | `cigaretteStressRelief` | `0.35` | Stress removed per cigarette smoked to the end (WFLib). |
 
-Client (`wfmedical-client.toml`, `[stress]`): `shakeStrength` (1.0; 0 disables), `vignette` (true).
+Client (`wfmedical/client.toml`, `[stress]`): `shakeStrength` (1.0; 0 disables), `vignette` (true).
 
 ### Section: `features`
 
@@ -135,7 +135,7 @@ Moved from `hitlocation` (old values not carried over).
 
 ### Dropped keys (hitboxes -> AHF `config/ahf-common.toml`)
 
-| old `wfmedical-common.toml` | AHF |
+| old `wfmedical/common.toml` | AHF |
 |---|---|
 | `hitlocation.{geometricHitLocation, poseAwareArms, headBandBottom, legBandTop, armSideThreshold, meleeReach}` | `hitLocation.*` |
 | `hitlocation.{riggedLimbBoxes, limbBoxPadding}` | `rig.*` |
@@ -150,7 +150,7 @@ Old values are not migrated.
 
 ---
 
-## `wfmedical_definitions.toml` – data-driven definitions
+## `wfmedical/definitions.toml` – data-driven definitions
 
 This file is copied into the config directory on first launch and parsed by `MedicalDefinitions`. Editing the config-directory copy customizes injuries and medical items without code changes. The file is parsed by NightConfig's TOML parser. Unknown keys are silently ignored; missing keys fall back to coded defaults.
 

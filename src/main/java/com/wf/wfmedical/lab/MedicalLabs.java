@@ -26,7 +26,7 @@ public final class MedicalLabs {
 
             @Override
             public Set<String> configFiles() {
-                return Set.of("wfmedical-common.toml");
+                return Set.of("wfmedical/common.toml");
             }
         });
     }

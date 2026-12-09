@@ -13,7 +13,7 @@ not just the drug's visual fade. Do not describe the held-use fix below as the c
 - The latest save and its backup contain a post-respawn sober/healthy profile. They do not preserve
   the earlier episode's transient overdose/asphyxia flags. Logs show recent deaths while fighting
   `Hostile_8` and `Hostile_4`; that alone does not identify the knockout's cause.
-- In an isolated native client using copies of the user's `wfmedical-common.toml` and definitions,
+- In an isolated native client using copies of the user's `wfmedical/common.toml` and definitions,
   a brief right-click consumed exactly one syringe and left a healthy character at **drugLoad 1.40**,
   **HEALTHY**, **isDowned=false**, full blood, and **movement x1.29**.
 - A deliberate second click caused the expected **UNCONSCIOUS / cause=overdose** at about 2.71 load.

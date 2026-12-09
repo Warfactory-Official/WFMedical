@@ -2,7 +2,7 @@
 
 ## Trauma types and categories
 
-Each wound is a `Trauma` object: a `TraumaType` definition plus a mutable `severity` float clamped to `[0, maxSeverity]`. Types are registered in `wfmedical_definitions.toml` (fallback `MedicalDefinitions.defaultTraumas`).
+Each wound is a `Trauma` object: a `TraumaType` definition plus a mutable `severity` float clamped to `[0, maxSeverity]`. Types are registered in `wfmedical/definitions.toml` (fallback `MedicalDefinitions.defaultTraumas`).
 
 ### TraumaCategory
 
@@ -370,7 +370,7 @@ The heavy movement, blur shader, and vignette are driven by the `asphyxiating` a
 
 ## Drugs
 
-Substances are injectable items defined in `wfmedical_definitions.toml`. The system can be disabled globally with `enableInjectables = false`.
+Substances are injectable items defined in `wfmedical/definitions.toml`. The system can be disabled globally with `enableInjectables = false`.
 
 ### Opioids (morphine, combat stimulant)
 

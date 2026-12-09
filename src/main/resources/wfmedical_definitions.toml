@@ -1,7 +1,7 @@
 # =============================================================================
 # Warfactory Medical - Data-driven trauma & treatment definitions
 # =============================================================================
-# This file is copied to <config>/wfmedical_definitions.toml on first launch and
+# This file is copied to <config>/wfmedical/definitions.toml on first launch and
 # then parsed by MedicalDefinitions.java. Edit the copy in your config folder to
 # customise injuries and medical items without touching code.
 #

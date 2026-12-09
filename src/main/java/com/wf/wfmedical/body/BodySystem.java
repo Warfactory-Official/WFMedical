@@ -47,8 +47,8 @@ public final class BodySystem implements MedicalSystem {
 
     @Override
     public void register(IEventBus modBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.COMMON, MedicalConfig.SPEC);
-        container.registerConfig(ModConfig.Type.CLIENT, MedicalClientConfig.SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, MedicalConfig.SPEC, "wfmedical/common.toml");
+        container.registerConfig(ModConfig.Type.CLIENT, MedicalClientConfig.SPEC, "wfmedical/client.toml");
         modBus.addListener(ModConfigEvent.Loading.class, MedicalConfig::onConfig);
         modBus.addListener(ModConfigEvent.Reloading.class, MedicalConfig::onConfig);
         modBus.addListener(ModConfigEvent.Loading.class, MedicalClientConfig::onConfig);

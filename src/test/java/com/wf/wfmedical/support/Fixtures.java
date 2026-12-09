@@ -25,7 +25,7 @@ public final class Fixtures {
 
     /**
      * A fresh table of the hardcoded defaults ({@link MedicalDefinitions#defaultTraumas}), which are what
-     * ship when no {@code wfmedical_definitions.toml} is present. Tests assert against these ids, so a rename
+     * ship when no {@code wfmedical/definitions.toml} is present. Tests assert against these ids, so a rename
      * upstream surfaces here rather than silently degrading into {@code firstOfCategory} fallbacks.
      */
     public static TraumaTypes.Table registry() {

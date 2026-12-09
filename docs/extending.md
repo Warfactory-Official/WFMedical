@@ -4,7 +4,7 @@
 
 Trauma types are data-driven. No Java code changes are required for a new type that fits within existing `TraumaCategory` values.
 
-### 1. Add a `[[trauma]]` entry to `wfmedical_definitions.toml`
+### 1. Add a `[[trauma]]` entry to `wfmedical/definitions.toml`
 
 ```toml
 [[trauma]]
@@ -57,7 +57,7 @@ Edit `damage/DamageCategory.java` and add the constant. Then update:
 
 ### 1. Register the item
 
-`treatment/TreatmentContent`: add a holder (`MedicalItem`); registered and listed in the creative tab by `TreatmentSystem`. Registry name = `item` key in `wfmedical_definitions.toml`.
+`treatment/TreatmentContent`: add a holder (`MedicalItem`); registered and listed in the creative tab by `TreatmentSystem`. Registry name = `item` key in `wfmedical/definitions.toml`.
 
 ### 2. Add its `[[treatment]]` table
 
@@ -84,7 +84,7 @@ Then update every dispatch site:
 
 ## Adding a new substance (injectable)
 
-### 1. Add a `[[substance]]` entry to `wfmedical_definitions.toml`
+### 1. Add a `[[substance]]` entry to `wfmedical/definitions.toml`
 
 ```toml
 [[substance]]
@@ -154,5 +154,5 @@ Files to update: `LimbType.java`, `PhysiologyParams.java` (`painShare()`), `Limb
 
 1. `TreatmentContent`: `NERVE_SEALANT` holder (`MedicalItem`).
 2. `en_us.json`: `"item.wfmedical.nerve_sealant": "Nerve Sealant"`.
-3. `wfmedical_definitions.toml` + `TreatmentDefinitions.defaultTreatments`: `[[treatment]]` with `item = "wfmedical:nerve_sealant"`.
+3. `wfmedical/definitions.toml` + `TreatmentDefinitions.defaultTreatments`: `[[treatment]]` with `item = "wfmedical:nerve_sealant"`.
 4. Item model JSON and texture in `assets/wfmedical/`.

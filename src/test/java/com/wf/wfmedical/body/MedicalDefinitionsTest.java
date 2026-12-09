@@ -43,7 +43,8 @@ class MedicalDefinitionsTest {
     }
 
     private void loadToml(Path dir, String body) throws IOException {
-        Files.writeString(dir.resolve(MedicalDefinitions.FILE_NAME), body, StandardCharsets.UTF_8);
+        Files.createDirectories(dir.resolve(MedicalDefinitions.CONFIG_FILE).getParent());
+        Files.writeString(dir.resolve(MedicalDefinitions.CONFIG_FILE), body, StandardCharsets.UTF_8);
         load(dir);
     }
 
@@ -124,7 +125,7 @@ class MedicalDefinitionsTest {
         @Test
         void aMissingFileIsWrittenFromTheBundledCopyAndThenParsed(@TempDir Path dir) {
             load(dir);
-            assertTrue(Files.exists(dir.resolve(MedicalDefinitions.FILE_NAME)),
+            assertTrue(Files.exists(dir.resolve(MedicalDefinitions.CONFIG_FILE)),
                     "the default definitions should be written out so a pack can edit them");
             assertTrue(registry.size() > 0);
         }

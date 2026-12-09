@@ -3,7 +3,7 @@ package com.wf.wfmedical;
 import com.wf.wflib.core.api.WFSystem;
 import com.wf.wflib.core.api.WFSystems;
 
-/** A WFMedical system: on/off in {@code wfmedical-systems.toml}. */
+/** A WFMedical system: on/off in {@code wfmedical/systems.toml}. */
 public interface MedicalSystem extends WFSystem {
 
     @Override

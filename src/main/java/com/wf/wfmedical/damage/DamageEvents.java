@@ -233,7 +233,7 @@ public final class DamageEvents {
             float absorbed;
             if (i == 0) {
                 outcome = primaryOutcome;
-                absorbed = (float) resolved.absorbed();
+                absorbed = backfaceAbsorbed(resolved);
             } else {
                 ArmorResult onward = ArmorResolution.resolve(victim, limb, src, energy, false);
                 outcome = onward.outcome();
@@ -244,6 +244,16 @@ public final class DamageEvents {
             energy = (float) (energy * falloff);
         }
         return new HurtResolution(false, addedAny || limbDowned, primaryOutcome, woundEnergy, primary);
+    }
+
+    /**
+     * What {@code bluntBehindArmor} scales: layers that declare {@code blunt} give the backface damage itself,
+     * expressed as the absorbed damage that yields it; otherwise the absorbed damage.
+     */
+    private static float backfaceAbsorbed(ArmorResult resolved) {
+        double perAbsorbed = MedicalConfig.behindArmorBlunt();
+        return resolved.blunt() > 0.0D && perAbsorbed > 0.0D ? (float) (resolved.blunt() / perAbsorbed)
+                : (float) resolved.absorbed();
     }
 
     private static List<LimbType> pickLimbs(LivingEntity victim, DamageSource src, DamageCategory cat,

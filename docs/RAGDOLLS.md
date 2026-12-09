@@ -2,7 +2,7 @@
 
 A downed (unconscious) patient goes limp under **WFLib's ragdoll** (`com.wf.wflib.ragdoll`, see WFLib `docs/ragdoll.md`):
 a server-side solver over the AHF rig, drawn on the AHF jointed body. WFMedical only says when: the `ragdoll` system
-(`wfmedical-systems.toml`, requires `body` and `wflib:ragdoll`) fills `BodyHooks.DOWNED`, which `MedicalStance.downed`
+(`wfmedical/systems.toml`, requires `body` and `wflib:ragdoll`) fills `BodyHooks.DOWNED`, which `MedicalStance.downed`
 calls around the AHF posture lock.
 
 - **Downed:** after the posture lock, `Ragdolls.set(player, true)`. The player entity itself is the body (no proxy
