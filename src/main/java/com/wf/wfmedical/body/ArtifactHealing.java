@@ -2,7 +2,7 @@ package com.wf.wfmedical.body;
 
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.api.MedicalHealing;
-import com.wf.wflib.artifact.api.Artifacts;
+import com.wf.wflib.artifact.api.Modules;
 
 public final class ArtifactHealing {
 
@@ -14,8 +14,8 @@ public final class ArtifactHealing {
 
     /** Vanilla heal is clamped to the medical health value and would do nothing; negative clot rate thins. */
     public static void claim() {
-        Artifacts.HEALER.set(WFMedical.MOD_ID, MedicalHealing::heal);
-        Artifacts.CLOTTER.set(WFMedical.MOD_ID, (player, rate) -> {
+        Modules.HEALER.set(WFMedical.MOD_ID, MedicalHealing::heal);
+        Modules.CLOTTER.set(WFMedical.MOD_ID, (player, rate) -> {
             if (rate > 0.0F) {
                 MedicalHealing.clot(player, Math.min(1.0F, rate / FULL_CLOT_RATE), 40);
             } else {
