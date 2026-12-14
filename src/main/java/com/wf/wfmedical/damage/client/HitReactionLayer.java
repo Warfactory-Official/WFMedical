@@ -15,6 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import com.wf.wflib.platform.ids.Ids;
 
 /**
  * PlayerAnimator half of {@link HitReactionAnim}: xray-monolith's own stalker clips ({@link HitClips}) as a layer over
@@ -25,7 +26,7 @@ import org.joml.Vector3f;
  */
 final class HitReactionLayer {
 
-    private static final ResourceLocation LAYER = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "hit_reaction");
+    private static final ResourceLocation LAYER = Ids.of(WFMedical.MOD_ID, "hit_reaction");
 
     private HitReactionLayer() {
     }

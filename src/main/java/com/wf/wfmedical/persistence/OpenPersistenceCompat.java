@@ -8,13 +8,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
+import com.wf.wflib.platform.ids.Ids;
 
 
 public final class OpenPersistenceCompat {
 
     public static final String MOD_ID = "openpersistence";
 
-    private static final ResourceLocation BODY_TYPE = ResourceLocation.fromNamespaceAndPath(MOD_ID, "player");
+    private static final ResourceLocation BODY_TYPE = Ids.of(MOD_ID, "player");
 
     private static volatile boolean ownerMethodResolved;
     private static volatile Method ownerMethod;

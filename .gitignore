@@ -27,3 +27,4 @@ forge*changelog.txt
 run-data/
 .cache/
 /run-labs/
+/versions/*/build/

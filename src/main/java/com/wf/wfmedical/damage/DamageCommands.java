@@ -18,7 +18,6 @@ import com.wf.wfmedical.body.BalanceLog;
 import com.wf.wfmedical.body.limb.LimbType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,6 +32,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.function.IntToDoubleFunction;
 import net.neoforged.fml.loading.FMLPaths;
+import com.wf.wflib.platform.ids.Ids;
 import static com.wf.wfmedical.body.MedicalCommands.*;
 
 /** {@code /wfmedical} hittest, rig, hitbox, reaction (debug: play a stagger on a player). */
@@ -42,7 +42,7 @@ public final class DamageCommands {
     }
 
     static void register() {
-        BodyHooks.SUBCOMMANDS.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "damage"), -400, root -> {
+        BodyHooks.SUBCOMMANDS.register(Ids.of(WFMedical.MOD_ID, "damage"), -400, root -> {
             root.then(Commands.literal("balance")
                     .then(Commands.literal("on").executes(ctx -> {
                         BalanceLog.set(true);

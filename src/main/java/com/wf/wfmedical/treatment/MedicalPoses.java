@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import com.wf.wflib.platform.ids.Ids;
 
 /**
  * Third-person treatment body: AHF pose sets ({@code animations/medkit.glb}, {@code bandage.glb}:
@@ -35,8 +36,8 @@ public final class MedicalPoses {
         NONE, MEDKIT, BANDAGE
     }
 
-    public static final ResourceLocation MEDKIT = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "medkit");
-    public static final ResourceLocation BANDAGE = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "bandage");
+    public static final ResourceLocation MEDKIT = Ids.of(WFMedical.MOD_ID, "medkit");
+    public static final ResourceLocation BANDAGE = Ids.of(WFMedical.MOD_ID, "bandage");
 
     /** Read cross-thread by pose queries; removed on logout/clone. */
     private static final Map<Player, Kind> SERVER = new ConcurrentHashMap<>();
@@ -65,7 +66,7 @@ public final class MedicalPoses {
 
     /** Pose of a treatment with item {@code itemId}: injectors + medkit inject, oral none, other items wrap. */
     public static Kind kind(String itemId) {
-        ResourceLocation id = ResourceLocation.tryParse(itemId);
+        ResourceLocation id = Ids.tryParse(itemId);
         Item item = id == null ? null : BuiltInRegistries.ITEM.getOptional(id).orElse(null);
         if (item instanceof MedicalItem m && m.dose() != null || item == TreatmentContent.MEDKIT.get()) {
             return Kind.MEDKIT;

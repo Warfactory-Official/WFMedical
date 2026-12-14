@@ -5,7 +5,6 @@ import com.wf.wfmedical.substance.SubstanceContent;
 import com.wf.wfmedical.treatment.TreatmentContent;
 import java.util.stream.Stream;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -16,6 +15,7 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import com.wf.wflib.platform.ids.Ids;
 
 @EventBusSubscriber(modid = WFMedical.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class DataGenerators {
@@ -40,7 +40,7 @@ public final class DataGenerators {
             for (DeferredHolder<Item, ? extends Item> item : Stream.concat(
                     TreatmentContent.ITEMS.stream(), SubstanceContent.ITEMS.stream()).toList()) {
                 String name = item.getId().getPath();
-                if (existingFileHelper.exists(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, name),
+                if (existingFileHelper.exists(Ids.of(WFMedical.MOD_ID, name),
                         PackType.CLIENT_RESOURCES, ".obj", "models/item")) {
                     objItem(name);
                 } else {

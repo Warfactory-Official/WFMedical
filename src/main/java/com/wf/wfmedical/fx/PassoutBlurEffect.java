@@ -18,6 +18,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
 
 import java.util.List;
+import com.wf.wflib.platform.ids.Ids;
 
 public final class PassoutBlurEffect {
 
@@ -26,7 +27,7 @@ public final class PassoutBlurEffect {
     private static final float MAX_RADIUS = 6.0F;
 
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "shaders/post/passout_blur.json");
+            Ids.of(WFMedical.MOD_ID, "shaders/post/passout_blur.json");
 
     private static PostChain chain;
     private static int chainWidth = -1;

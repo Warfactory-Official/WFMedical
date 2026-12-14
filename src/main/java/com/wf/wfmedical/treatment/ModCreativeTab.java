@@ -4,16 +4,16 @@ import com.wf.wfmedical.WFMedical;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.wf.wflib.platform.ids.Ids;
 
 public final class ModCreativeTab {
 
     public static final ResourceKey<CreativeModeTab> MEDICAL = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "medical"));
+            Ids.of(WFMedical.MOD_ID, "medical"));
 
     private ModCreativeTab() {
     }

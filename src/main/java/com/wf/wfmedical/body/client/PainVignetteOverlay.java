@@ -16,16 +16,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import com.wf.wflib.platform.ids.Ids;
 
 @OnlyIn(Dist.CLIENT)
 public final class PainVignetteOverlay implements LayeredDraw.Layer {
 
     public static final LayeredDraw.Layer INSTANCE = new PainVignetteOverlay();
     public static final ResourceLocation OVERLAY_ID =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "pain_vignette");
+            Ids.of(WFMedical.MOD_ID, "pain_vignette");
 
     private static final ResourceLocation VIGNETTE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/vignette.png");
+            Ids.of("minecraft", "textures/misc/vignette.png");
 
     private static final float PAIN_THRESHOLD = 0.02F;
     private static final float ASPHYXIA_INTENSITY = 0.90F;
@@ -153,7 +154,7 @@ public final class PainVignetteOverlay implements LayeredDraw.Layer {
                 }
             }
             DynamicTexture texture = new DynamicTexture(image);
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "pain_vignette_white");
+            ResourceLocation id = Ids.of(WFMedical.MOD_ID, "pain_vignette_white");
             Minecraft.getInstance().getTextureManager().register(id, texture);
             texture.setFilter(true, false);
             whiteTexture = id;

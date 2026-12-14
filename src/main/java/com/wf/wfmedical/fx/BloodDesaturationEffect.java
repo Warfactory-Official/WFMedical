@@ -20,6 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
 
 import java.util.List;
+import com.wf.wflib.platform.ids.Ids;
 
 public final class BloodDesaturationEffect {
 
@@ -27,7 +28,7 @@ public final class BloodDesaturationEffect {
     private static final float EPSILON = 0.001F;
 
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "shaders/post/blood_desaturate.json");
+            Ids.of(WFMedical.MOD_ID, "shaders/post/blood_desaturate.json");
 
     private static PostChain chain;
     private static int chainWidth = -1;

@@ -24,6 +24,7 @@ import com.wf.wfmedical.treatment.network.TargetSheetRequestPacket;
 import com.wf.wfmedical.treatment.network.TourniquetStatePacket;
 import com.wf.wfmedical.treatment.network.TreatmentTargetInfoPacket;
 import com.wf.wfmedical.treatment.network.TreatmentTargetRequestPacket;
+import com.wf.wflib.platform.ids.Ids;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -202,7 +203,7 @@ class PacketCodecTest {
 
         @Test
         void resourceLocationPayloadsRoundTrip() {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("wfmedical", "suture_kit");
+            ResourceLocation id = Ids.of("wfmedical", "suture_kit");
 
             MedicalActionPacket act = new MedicalActionPacket(id, LimbType.HEAD, 5);
             assertEquals(act, roundTrip(act, act::encode, MedicalActionPacket::decode));
@@ -225,7 +226,7 @@ class PacketCodecTest {
 
         @Test
         void treatmentTargetInfoCarriesItsLimbTable() {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("wfmedical", "bandage");
+            ResourceLocation id = Ids.of("wfmedical", "bandage");
             TreatmentTargetInfoPacket in = new TreatmentTargetInfoPacket(6, id, limbs(), 0b001100);
             TreatmentTargetInfoPacket out = roundTrip(in, in::encode, TreatmentTargetInfoPacket::decode);
             assertEquals(in.targetEntityId(), out.targetEntityId());

@@ -22,7 +22,6 @@ import com.wf.wflib.labs.api.LabSink;
 import com.wf.wflib.labs.api.LabTable;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -34,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
+import com.wf.wflib.platform.ids.Ids;
 
 /**
  * Damaging hazards on a player body over an exposure: one real {@code DamageEvents.resolveHit} per hit interval (limb
@@ -101,7 +101,7 @@ public final class HazardsProducer implements LabProducer {
                              PhysiologyParams params, LabSink sink, FakePlayer victim) {
         LabHazard h = c.hazard();
         DamageSource src = new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                .getHolderOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.parse(h.damageType()))));
+                .getHolderOrThrow(ResourceKey.create(Registries.DAMAGE_TYPE, Ids.parse(h.damageType()))));
         for (int j = -1; j < shelters.size(); j++) {
             LabShelter shelter = j < 0 ? null : shelters.get(j);
             double after = j < 0 ? h.damage() * c.intensity() : sheltered[j];

@@ -3,13 +3,13 @@ package com.wf.wfmedical.body.network;
 import com.wf.wfmedical.WFMedical;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.FriendlyByteBuf;
+import com.wf.wflib.platform.ids.Ids;
 
 public record DownedStatePacket(int entityId, boolean downed) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<DownedStatePacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "downed_state"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "downed_state"));
 
     public static final StreamCodec<FriendlyByteBuf, DownedStatePacket> STREAM_CODEC =
             CustomPacketPayload.codec(DownedStatePacket::encode, DownedStatePacket::decode);

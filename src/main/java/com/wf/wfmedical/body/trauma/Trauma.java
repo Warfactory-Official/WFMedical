@@ -2,6 +2,7 @@ package com.wf.wfmedical.body.trauma;
 
 import com.wf.wfmedical.body.limb.LimbType;
 import net.minecraft.nbt.CompoundTag;
+import com.wf.wflib.platform.nbt.Nbt;
 
 public final class Trauma {
 
@@ -26,30 +27,30 @@ public final class Trauma {
     }
 
     public static Trauma load(CompoundTag tag, TraumaTypes.Lookup registry) {
-        String id = tag.getString("Type");
+        String id = Nbt.getString(tag, "Type");
         TraumaType type = registry.get(id);
         if (type == null) {
             return null;
         }
-        LimbType limb = LimbType.byOrdinal(tag.getInt("Limb"));
-        Trauma t = new Trauma(type, limb, tag.getFloat("Severity"), tag.getLong("Timestamp"));
-        t.baseSeverity = tag.contains("BaseSeverity") ? t.clampSeverity(tag.getFloat("BaseSeverity")) : t.severity;
-        if (tag.contains("BleedFactor")) {
-            t.bleedFactor = clampFactor(tag.getFloat("BleedFactor"));
-            t.treated = tag.getBoolean("Treated");
-            t.stabilized = tag.getBoolean("Stabilized");
-            t.closed = tag.getBoolean("Closed");
+        LimbType limb = LimbType.byOrdinal(Nbt.getInt(tag, "Limb"));
+        Trauma t = new Trauma(type, limb, Nbt.getFloat(tag, "Severity"), Nbt.getLong(tag, "Timestamp"));
+        t.baseSeverity = Nbt.contains(tag, "BaseSeverity") ? t.clampSeverity(Nbt.getFloat(tag, "BaseSeverity")) : t.severity;
+        if (Nbt.contains(tag, "BleedFactor")) {
+            t.bleedFactor = clampFactor(Nbt.getFloat(tag, "BleedFactor"));
+            t.treated = Nbt.getBoolean(tag, "Treated");
+            t.stabilized = Nbt.getBoolean(tag, "Stabilized");
+            t.closed = Nbt.getBoolean(tag, "Closed");
         } else {
             // Migrate the old treated/sutured/stabilized/bleedStopped flags to the new bleedFactor model.
-            boolean oldTreated = tag.getBoolean("Treated");
-            boolean oldSutured = tag.getBoolean("Sutured");
-            boolean oldBleedStopped = tag.getBoolean("BleedStopped");
-            t.stabilized = tag.getBoolean("Stabilized");
+            boolean oldTreated = Nbt.getBoolean(tag, "Treated");
+            boolean oldSutured = Nbt.getBoolean(tag, "Sutured");
+            boolean oldBleedStopped = Nbt.getBoolean(tag, "BleedStopped");
+            t.stabilized = Nbt.getBoolean(tag, "Stabilized");
             t.closed = oldSutured;
             t.treated = oldTreated || oldSutured;
             t.bleedFactor = (oldSutured || oldBleedStopped) ? 0.0F : (oldTreated ? 0.25F : 1.0F);
         }
-        t.healProgress = tag.getFloat("HealProgress");
+        t.healProgress = Nbt.getFloat(tag, "HealProgress");
         return t;
     }
 

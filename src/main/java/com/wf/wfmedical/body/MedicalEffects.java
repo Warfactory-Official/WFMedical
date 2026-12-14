@@ -6,14 +6,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import com.wf.wflib.platform.ids.Ids;
 
 
 public final class MedicalEffects {
 
     private static final ResourceLocation MAX_HEALTH_MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath("wfmedical", "trauma_max_health");
+            Ids.of("wfmedical", "trauma_max_health");
     private static final ResourceLocation MOVEMENT_MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath("wfmedical", "trauma_movement");
+            Ids.of("wfmedical", "trauma_movement");
     private static final double EPSILON = 1.0E-4D;
 
     private MedicalEffects() {

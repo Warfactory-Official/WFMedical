@@ -3,19 +3,19 @@ package com.wf.wfmedical.body.network;
 import com.wf.wfmedical.WFMedical;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import com.wf.wfmedical.body.DerivedStats;
 import com.wf.wfmedical.body.HealthState;
 import com.wf.wfmedical.body.limb.LimbType;
 import com.wf.wfmedical.body.network.MedicalSyncPacket.LimbSummary;
 import net.minecraft.network.FriendlyByteBuf;
+import com.wf.wflib.platform.ids.Ids;
 
 public record MedicalDeltaPacket(int mask, DerivedStats stats, LimbSummary[] limbs, double bloodMl,
                                  double maxBloodMl, float painSuppression, float drugLoad, HealthState state,
                                  float deathProgress) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<MedicalDeltaPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "medical_delta"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "medical_delta"));
 
     public static final StreamCodec<FriendlyByteBuf, MedicalDeltaPacket> STREAM_CODEC =
             CustomPacketPayload.codec(MedicalDeltaPacket::encode, MedicalDeltaPacket::decode);

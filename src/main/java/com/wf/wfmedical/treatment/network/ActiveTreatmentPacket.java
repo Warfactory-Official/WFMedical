@@ -3,16 +3,16 @@ package com.wf.wfmedical.treatment.network;
 import com.wf.wfmedical.WFMedical;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import com.wf.wfmedical.body.limb.LimbType;
 import com.wf.wfmedical.body.trauma.TreatmentAction;
 import net.minecraft.network.FriendlyByteBuf;
+import com.wf.wflib.platform.ids.Ids;
 
 public record ActiveTreatmentPacket(boolean active, TreatmentAction action, LimbType limb, int totalTicks,
                                     long startGameTime, int targetEntityId) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<ActiveTreatmentPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "active_treatment"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "active_treatment"));
 
     public static final StreamCodec<FriendlyByteBuf, ActiveTreatmentPacket> STREAM_CODEC =
             CustomPacketPayload.codec(ActiveTreatmentPacket::encode, ActiveTreatmentPacket::decode);

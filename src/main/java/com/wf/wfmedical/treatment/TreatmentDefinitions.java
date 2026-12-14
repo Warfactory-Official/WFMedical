@@ -4,7 +4,6 @@ import com.electronwill.nightconfig.core.Config;
 import com.wf.wfmedical.body.MedicalDefinitions;
 import com.wf.wfmedical.body.trauma.TraumaCategory;
 import com.wf.wfmedical.body.trauma.TreatmentAction;
-import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Path;
 import java.util.Collections;
@@ -12,6 +11,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import com.wf.wflib.platform.ids.Ids;
 
 import static com.wf.wfmedical.body.MedicalDefinitions.*;
 
@@ -33,7 +33,7 @@ public final class TreatmentDefinitions {
             String item = str(t, "item", null);
             Treatment treatment = readTreatment(t);
             if (item != null && treatment != null) {
-                ResourceLocation.parse(item);
+                Ids.parse(item);
                 if (out.putIfAbsent(item, treatment) != null) {
                     throw new IllegalArgumentException("Duplicate treatment item: " + item);
                 }

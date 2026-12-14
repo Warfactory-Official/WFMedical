@@ -9,13 +9,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import com.wf.wflib.platform.ids.Ids;
 
 @OnlyIn(Dist.CLIENT)
 public final class GiveUpOverlay implements LayeredDraw.Layer {
 
     public static final LayeredDraw.Layer INSTANCE = new GiveUpOverlay();
     public static final ResourceLocation OVERLAY_ID =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "give_up");
+            Ids.of(WFMedical.MOD_ID, "give_up");
 
     private static final int BAR_WIDTH = 160;
     private static final int BAR_HEIGHT = 6;

@@ -18,6 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Client half of {@code treatment}. */
 public final class TreatmentClient {
@@ -54,6 +55,6 @@ public final class TreatmentClient {
     }
 
     private static ResourceLocation rl(String path) {
-        return ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, path);
+        return Ids.of(WFMedical.MOD_ID, path);
     }
 }

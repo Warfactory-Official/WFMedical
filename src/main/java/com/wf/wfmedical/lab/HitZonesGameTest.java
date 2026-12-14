@@ -12,7 +12,6 @@ import com.wf.wflib.round.api.KineticPresets;
 import com.wf.wflib.round.api.Rounds;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicIntegerArray;
 import java.util.function.Consumer;
+import com.wf.wflib.platform.ids.Ids;
 
 /**
  * {@code wfmedical:hit_zones} cells == {@code Rounds.fire} rounds struck at the same stance in the world (first struck
@@ -47,7 +47,7 @@ public class HitZonesGameTest {
     @GameTest(templateNamespace = WFMedical.MOD_ID, template = TEMPLATE, batch = "wfmedical_labs", timeoutTicks = 600)
     public static void hitZoneCellsEqualLiveShots(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        KineticPreset p = KineticPresets.get(ResourceLocation.parse("wflib:5.56x45/ball"));
+        KineticPreset p = KineticPresets.get(Ids.parse("wflib:5.56x45/ball"));
         Case[] cases = {
                 new Case("stand", 0, 30.0, 1.5, 0), new Case("stand", 0, 30.0, 1.5, 222), new Case("stand", 1, 30.0, 0.8, 37),
                 new Case("kneel", 0, 30.0, 1.5, 74), new Case("prone", 0, 30.0, 1.5, 111),

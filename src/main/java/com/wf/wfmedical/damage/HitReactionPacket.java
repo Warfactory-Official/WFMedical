@@ -4,7 +4,7 @@ import com.wf.wfmedical.WFMedical;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import com.wf.wflib.platform.ids.Ids;
 
 /**
  * A hit's body reaction for player {@code entityId}, to its trackers and itself. {@code front}/{@code side}: unit
@@ -15,7 +15,7 @@ public record HitReactionPacket(int entityId, Stagger.Zone zone, boolean stagger
                                 float strength, int variant) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<HitReactionPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "hit_reaction"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "hit_reaction"));
 
     public static final StreamCodec<FriendlyByteBuf, HitReactionPacket> STREAM_CODEC =
             CustomPacketPayload.codec(HitReactionPacket::encode, HitReactionPacket::decode);

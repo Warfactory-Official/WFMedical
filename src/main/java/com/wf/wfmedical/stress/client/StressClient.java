@@ -2,9 +2,9 @@ package com.wf.wfmedical.stress.client;
 
 import com.wf.wfmedical.WFMedical;
 import com.wf.wflib.sway.api.client.CameraSway;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Client half of {@code stress}. */
 public final class StressClient {
@@ -13,7 +13,7 @@ public final class StressClient {
     }
 
     public static void register(IEventBus modBus) {
-        CameraSway.SOURCES.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "stress"), 0,
+        CameraSway.SOURCES.register(Ids.of(WFMedical.MOD_ID, "stress"), 0,
                 new StressShakeHandler());
         modBus.addListener(RegisterGuiLayersEvent.class, event -> event.registerAboveAll(
                 StressVignetteOverlay.OVERLAY_ID, StressVignetteOverlay.INSTANCE));

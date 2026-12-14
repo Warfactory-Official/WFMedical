@@ -1,7 +1,6 @@
 package com.wf.wfmedical.treatment;
 
 import com.wf.wfmedical.WFMedical;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.UseAnim;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -11,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Medical item holders; bound iff {@code treatment} is on. */
 public final class TreatmentContent {
@@ -39,7 +39,7 @@ public final class TreatmentContent {
     }
 
     private static DeferredItem<Item> holder(String name, Supplier<Item> factory) {
-        DeferredItem<Item> holder = DeferredItem.createItem(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, name));
+        DeferredItem<Item> holder = DeferredItem.createItem(Ids.of(WFMedical.MOD_ID, name));
         ENTRIES.add(new Entry(holder, factory));
         return holder;
     }

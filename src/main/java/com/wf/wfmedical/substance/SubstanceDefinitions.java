@@ -2,13 +2,13 @@ package com.wf.wfmedical.substance;
 
 import com.electronwill.nightconfig.core.Config;
 import com.wf.wfmedical.body.MedicalDefinitions;
-import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import com.wf.wflib.platform.ids.Ids;
 
 import static com.wf.wfmedical.body.MedicalDefinitions.*;
 
@@ -30,7 +30,7 @@ public final class SubstanceDefinitions {
         for (Config t : tables(root, "substance")) {
             Substance substance = readSubstance(t);
             if (substance != null) {
-                ResourceLocation.parse(substance.itemId());
+                Ids.parse(substance.itemId());
                 if (!items.add(substance.itemId())) {
                     throw new IllegalArgumentException("Duplicate substance item: " + substance.itemId());
                 }

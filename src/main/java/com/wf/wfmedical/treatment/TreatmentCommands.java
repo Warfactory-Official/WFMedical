@@ -12,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.*;
 import com.wf.wfmedical.body.BodyHooks;
+import com.wf.wflib.platform.ids.Ids;
 import static com.wf.wfmedical.body.MedicalCommands.*;
 
 /** {@code /wfmedical} treat. */
@@ -21,7 +22,7 @@ public final class TreatmentCommands {
     }
 
     static void register() {
-        BodyHooks.SUBCOMMANDS.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "treatment"), -300, root -> {
+        BodyHooks.SUBCOMMANDS.register(Ids.of(WFMedical.MOD_ID, "treatment"), -300, root -> {
             root.then(Commands.literal("treat")
                     .then(Commands.argument("targets", EntityArgument.players())
                             .then(Commands.argument("item", ResourceLocationArgument.id())

@@ -5,6 +5,7 @@ import com.wf.wfmedical.body.trauma.TraumaTypes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.common.util.INBTSerializable;
+import com.wf.wflib.platform.nbt.Nbt;
 
 public final class MedicalData implements IMedicalData, INBTSerializable<CompoundTag> {
 
@@ -64,11 +65,11 @@ public final class MedicalData implements IMedicalData, INBTSerializable<Compoun
     @Override
     public void load(CompoundTag tag) {
         MedicalProfile loaded = new MedicalProfile();
-        if (tag.contains("Profile")) {
-            loaded.load(tag.getCompound("Profile"), TraumaTypes.LIVE);
+        if (Nbt.contains(tag, "Profile")) {
+            loaded.load(Nbt.getCompound(tag, "Profile"), TraumaTypes.LIVE);
         }
         this.profile = loaded;
-        this.revision = tag.getInt("Revision");
+        this.revision = Nbt.getInt(tag, "Revision");
         this.lastSyncedRevision = -1;
     }
 

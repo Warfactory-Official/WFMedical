@@ -33,6 +33,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.Set;
+import com.wf.wflib.platform.ids.Ids;
 
 import static com.wf.wfmedical.body.network.BodyNetwork.sender;
 
@@ -56,7 +57,7 @@ public final class TreatmentSystem implements MedicalSystem {
         items.register(modBus);
         ModCreativeTab.register(modBus);
         TreatmentDefinitions.load(FMLPaths.CONFIGDIR.get())
-                .forEach((item, treatment) -> Treatments.TREATMENTS.register(ResourceLocation.parse(item), treatment));
+                .forEach((item, treatment) -> Treatments.TREATMENTS.register(Ids.parse(item), treatment));
         modBus.addListener(TreatmentSystem::payloads);
         MedicalPoses.register();
         BodyHooks.ACTIVE_TREATMENT.set(WFMedical.MOD_ID, new BodyHooks.ActiveTreatment() {
@@ -92,7 +93,7 @@ public final class TreatmentSystem implements MedicalSystem {
     }
 
     private static ResourceLocation rl(String path) {
-        return ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, path);
+        return Ids.of(WFMedical.MOD_ID, path);
     }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {

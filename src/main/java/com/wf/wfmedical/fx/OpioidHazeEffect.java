@@ -19,6 +19,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import org.lwjgl.opengl.GL11;
 
 import java.util.List;
+import com.wf.wflib.platform.ids.Ids;
 
 public final class OpioidHazeEffect {
 
@@ -28,7 +29,7 @@ public final class OpioidHazeEffect {
     private static final boolean SUBSTANCE = WFSystems.enabled(WFMedical.MOD_ID + ":substance");
 
     private static final ResourceLocation SHADER =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "shaders/post/opioid_haze.json");
+            Ids.of(WFMedical.MOD_ID, "shaders/post/opioid_haze.json");
 
     private static PostChain chain;
     private static int chainWidth = -1;

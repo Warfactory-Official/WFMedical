@@ -5,13 +5,13 @@ import com.wf.wfmedical.treatment.MedicalPoses;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import com.wf.wflib.platform.ids.Ids;
 
 /** {@link MedicalPoses} kind of player {@code entityId} to its trackers and itself. */
 public record TreatmentPosePacket(int entityId, MedicalPoses.Kind kind) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<TreatmentPosePacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "treatment_pose"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "treatment_pose"));
 
     public static final StreamCodec<FriendlyByteBuf, TreatmentPosePacket> STREAM_CODEC =
             CustomPacketPayload.codec(TreatmentPosePacket::encode, TreatmentPosePacket::decode);

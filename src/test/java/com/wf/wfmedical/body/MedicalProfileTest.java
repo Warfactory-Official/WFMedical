@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
+import com.wf.wflib.platform.nbt.Nbt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -392,7 +393,7 @@ class MedicalProfileTest {
         @Test
         void noLastDamagingPlayerLoadsAsNoCredit() {
             CompoundTag tag = profile.save();
-            assertFalse(tag.hasUUID("LastDamagingPlayer"));
+            assertFalse(Nbt.hasUUID(tag, "LastDamagingPlayer"));
             MedicalProfile loaded = new MedicalProfile();
             loaded.setLastDamagingPlayer(UUID.randomUUID(), 5L);
             loaded.load(tag, registry);

@@ -7,7 +7,6 @@ import com.wf.wfmedical.damage.HitReactions;
 import com.wf.wfmedical.damage.Stagger;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
@@ -15,6 +14,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
+import com.wf.wflib.platform.ids.Ids;
 
 /** xray-monolith stagger: a rifle round to the head staggers (slowed, then recovers); a graze to a limb does not. */
 @GameTestHolder(WFMedical.MOD_ID)
@@ -36,11 +36,11 @@ public class HitReactionGameTest {
         v.hurt(shot(helper, v, HitboxPart.HEAD), RIFLE);
         helper.assertTrue(HitReactions.isStaggered(v), "head hit did not stagger");
         helper.assertTrue(v.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(
-                ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "stagger")), "no slow while staggered");
+                Ids.of(WFMedical.MOD_ID, "stagger")), "no slow while staggered");
         helper.runAfterDelay(com.wf.wfmedical.damage.HitClips.staggerTicks(Stagger.Zone.HEAD, 0) + 6, () -> {
             helper.assertTrue(!HitReactions.isStaggered(v), "still staggered");
             helper.assertTrue(!v.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(
-                    ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "stagger")), "slow not removed");
+                    Ids.of(WFMedical.MOD_ID, "stagger")), "slow not removed");
             helper.succeed();
         });
     }

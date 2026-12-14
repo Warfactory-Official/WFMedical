@@ -9,6 +9,7 @@ import net.minecraft.nbt.Tag;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.wf.wflib.platform.nbt.Nbt;
 
 public final class Limb {
 
@@ -269,14 +270,14 @@ public final class Limb {
     }
 
     public void load(CompoundTag tag, TraumaTypes.Lookup registry) {
-        this.maxHealth = tag.getFloat("MaxHealth");
-        this.minorDamage = tag.getFloat("MinorDamage");
-        this.localNumbing = Math.max(0.0F, Math.min(tag.getFloat("LocalNumb"), 1.0F));
-        this.tourniquet = tag.getBoolean("Tourniquet");
+        this.maxHealth = Nbt.getFloat(tag, "MaxHealth");
+        this.minorDamage = Nbt.getFloat(tag, "MinorDamage");
+        this.localNumbing = Math.max(0.0F, Math.min(Nbt.getFloat(tag, "LocalNumb"), 1.0F));
+        this.tourniquet = Nbt.getBoolean(tag, "Tourniquet");
         traumas.clear();
-        ListTag list = tag.getList("Traumas", Tag.TAG_COMPOUND);
+        ListTag list = Nbt.getList(tag, "Traumas", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            Trauma t = Trauma.load(list.getCompound(i), registry);
+            Trauma t = Trauma.load(Nbt.getCompound(list, i), registry);
             if (t != null) {
                 traumas.add(t);
             }

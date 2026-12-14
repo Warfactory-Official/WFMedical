@@ -20,6 +20,7 @@ import com.wf.wflib.armor.api.ArmorOutcome;
 import com.wf.wflib.armor.api.ArmorResult;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import com.wf.wflib.platform.ids.Ids;
 
 /** One armour reduction step with one owner: wflib per-limb resolution for players this mod claims. */
 @GameTestHolder(WFMedical.MOD_ID)
@@ -31,9 +32,9 @@ public class ArmorHandoffGameTest {
 
     /** A vest: DT 2 and DR 10% against a bullet, which is most of what soft armour is worth. */
     private static final ResourceLocation PLATE_CARRIER =
-            ResourceLocation.fromNamespaceAndPath(BALLISTICS, "plate_carrier");
+            Ids.of(BALLISTICS, "plate_carrier");
     private static final ResourceKey<DamageType> KINETIC =
-            ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(BALLISTICS, "physical"));
+            ResourceKey.create(Registries.DAMAGE_TYPE, Ids.of(BALLISTICS, "physical"));
 
     @GameTest(templateNamespace = WFMedical.MOD_ID, template = TEMPLATE)
     public static void thisModOwnsPlayerArmourResolution(GameTestHelper helper) {
@@ -138,7 +139,7 @@ public class ArmorHandoffGameTest {
                 com.wf.wfmedical.body.DamageTypes.GIVING_UP, com.wf.wfmedical.body.DamageTypes.ASPHYXIATION,
                 com.wf.wfmedical.body.DamageTypes.OVERDOSE)) {
             TestBodies.Victim victim = TestBodies.victim(helper);
-            ItemStack helmet = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(BALLISTICS, "combat_helmet")));
+            ItemStack helmet = new ItemStack(BuiltInRegistries.ITEM.get(Ids.of(BALLISTICS, "combat_helmet")));
             ItemStack vest = carrier(helper);
             ItemStack plain = new ItemStack(net.minecraft.world.item.Items.IRON_BOOTS);
             victim.setItemSlot(EquipmentSlot.HEAD, helmet);

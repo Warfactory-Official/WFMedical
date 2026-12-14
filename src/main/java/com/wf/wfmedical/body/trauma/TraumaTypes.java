@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Trauma types by RL; a bare id ({@code TraumaType#getId}, NBT {@code Type}) means {@code wfmedical:<id>}. */
 public final class TraumaTypes {
@@ -32,7 +33,7 @@ public final class TraumaTypes {
     }
 
     public static ResourceLocation key(String id) {
-        return id.indexOf(':') < 0 ? ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, id) : ResourceLocation.parse(id);
+        return id.indexOf(':') < 0 ? Ids.of(WFMedical.MOD_ID, id) : Ids.parse(id);
     }
 
     /** Read side of a trauma table: {@link #LIVE} in game, a {@link Table} in pure code and tests. */

@@ -3,15 +3,15 @@ package com.wf.wfmedical.body.network;
 import com.wf.wfmedical.WFMedical;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import com.wf.wfmedical.body.MedicalEngine;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
+import com.wf.wflib.platform.ids.Ids;
 
 public record GiveUpPacket() implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<GiveUpPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "give_up"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "give_up"));
 
     public static final StreamCodec<FriendlyByteBuf, GiveUpPacket> STREAM_CODEC =
             CustomPacketPayload.codec(GiveUpPacket::encode, GiveUpPacket::decode);

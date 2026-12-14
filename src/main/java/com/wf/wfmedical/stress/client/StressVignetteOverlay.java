@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Black vignette: faint from {@link #FROM}, strong from {@link StressShake#CRITICAL}, pulsing. */
 @OnlyIn(Dist.CLIENT)
@@ -24,7 +25,7 @@ public final class StressVignetteOverlay implements LayeredDraw.Layer {
 
     public static final LayeredDraw.Layer INSTANCE = new StressVignetteOverlay();
     public static final ResourceLocation OVERLAY_ID =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "stress_vignette");
+            Ids.of(WFMedical.MOD_ID, "stress_vignette");
 
     private static final float FROM = 0.4F;
     private static final float FAINT_MAX = 0.30F;
@@ -103,7 +104,7 @@ public final class StressVignetteOverlay implements LayeredDraw.Layer {
             }
             DynamicTexture dynamic = new DynamicTexture(image);
             dynamic.setFilter(true, false);
-            texture = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "stress_vignette_texture");
+            texture = Ids.of(WFMedical.MOD_ID, "stress_vignette_texture");
             Minecraft.getInstance().getTextureManager().register(texture, dynamic);
         }
         return texture;

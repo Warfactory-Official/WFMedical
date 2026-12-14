@@ -4,13 +4,13 @@ import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.BodyHooks;
 import com.wf.wfmedical.body.DerivedStats;
 import com.wf.wflib.ui.api.UiHud;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Client half of {@code body}. */
 public final class BodyClient {
@@ -35,9 +35,9 @@ public final class BodyClient {
         modBus.addListener(RegisterKeyMappingsEvent.class, BodyKeys::register);
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(HealthBarOverlay::registerSignals));
         modBus.addListener(RegisterGuiLayersEvent.class, event -> {
-            UiHud.layer(event, ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "health"), UiHud.Position.ABOVE,
+            UiHud.layer(event, Ids.of(WFMedical.MOD_ID, "health"), UiHud.Position.ABOVE,
                     VanillaGuiLayers.PLAYER_HEALTH, HealthBarOverlay.INSTANCE);
-            event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "damage_outline"),
+            event.registerAboveAll(Ids.of(WFMedical.MOD_ID, "damage_outline"),
                     DamageOutlineOverlay.INSTANCE);
             event.registerAboveAll(PainVignetteOverlay.OVERLAY_ID, PainVignetteOverlay.INSTANCE);
             event.registerAboveAll(UnconsciousOverlay.OVERLAY_ID, UnconsciousOverlay.INSTANCE);

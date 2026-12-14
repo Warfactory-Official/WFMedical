@@ -10,7 +10,6 @@ import com.wf.wfmedical.treatment.MedicalItem;
 import com.wf.wfmedical.treatment.Treatment;
 import com.wf.wfmedical.treatment.TreatmentService;
 import com.wf.wflib.armor.api.exo.LifeSupport;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Exoskeleton life support through the medical model: danger from blood and state, treatments from the carried medical items. */
 final class ExoBridge {
@@ -41,9 +41,9 @@ final class ExoBridge {
     }
 
     static void register() {
-        LifeSupport.DANGER.register(ResourceLocation.fromNamespaceAndPath("wfmedical", "exo_danger"), 10,
+        LifeSupport.DANGER.register(Ids.of("wfmedical", "exo_danger"), 10,
                 ExoBridge::inDanger);
-        LifeSupport.HANDLERS.register(ResourceLocation.fromNamespaceAndPath("wfmedical", "exo_treatment"), 10,
+        LifeSupport.HANDLERS.register(Ids.of("wfmedical", "exo_treatment"), 10,
                 ExoBridge::treat);
     }
 

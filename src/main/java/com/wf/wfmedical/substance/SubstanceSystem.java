@@ -3,7 +3,6 @@ package com.wf.wfmedical.substance;
 import com.wf.wfmedical.MedicalSystem;
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.treatment.ModCreativeTab;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.loading.FMLPaths;
@@ -11,6 +10,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.Set;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Syringes and drug pharmacology; used through treatment actions. */
 public final class SubstanceSystem implements MedicalSystem {
@@ -36,7 +36,7 @@ public final class SubstanceSystem implements MedicalSystem {
             }
         });
         SubstanceDefinitions.load(FMLPaths.CONFIGDIR.get())
-                .forEach(substance -> Substances.SUBSTANCES.register(ResourceLocation.parse(substance.itemId()), substance));
+                .forEach(substance -> Substances.SUBSTANCES.register(Ids.parse(substance.itemId()), substance));
         SubstanceCommands.register();
     }
 }

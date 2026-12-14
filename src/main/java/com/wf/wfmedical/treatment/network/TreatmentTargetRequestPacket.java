@@ -7,11 +7,12 @@ import com.wf.wfmedical.treatment.MedicalActionService;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import com.wf.wflib.platform.ids.Ids;
 
 public record TreatmentTargetRequestPacket(int targetEntityId, ResourceLocation itemId) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<TreatmentTargetRequestPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "treatment_target_request"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "treatment_target_request"));
 
     public static final StreamCodec<FriendlyByteBuf, TreatmentTargetRequestPacket> STREAM_CODEC =
             CustomPacketPayload.codec(TreatmentTargetRequestPacket::encode, TreatmentTargetRequestPacket::decode);

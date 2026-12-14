@@ -27,6 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import com.wf.wfmedical.body.MedicalEffects;
 import com.wf.wfmedical.body.MedicalEngine;
+import com.wf.wflib.platform.ids.Ids;
 
 public final class MedicalActionService {
 
@@ -189,7 +190,7 @@ public final class MedicalActionService {
             return;
         }
 
-        ResourceLocation itemId = ResourceLocation.tryParse(actorProfile.getActiveItemId());
+        ResourceLocation itemId = Ids.tryParse(actorProfile.getActiveItemId());
         Item item = itemId == null ? null : BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
         MedicalItem.Dose dose = item instanceof MedicalItem m ? m.dose() : null;
         if (!(item instanceof MedicalItem medical) || (medical.getTreatment() == null && dose == null)) {

@@ -23,13 +23,13 @@ import com.wf.wfmedical.body.network.BodyNetwork;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import java.util.*;
+import com.wf.wflib.platform.ids.Ids;
 
 /** {@code /wfmedical} (alias {@code /wfmed}): root, body subcommands, helpers for {@link BodyHooks#SUBCOMMANDS} contributors. */
 public final class MedicalCommands {
@@ -61,7 +61,7 @@ public final class MedicalCommands {
     }
 
     static void registerOwn() {
-        BodyHooks.SUBCOMMANDS.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "body"), 0, root -> {
+        BodyHooks.SUBCOMMANDS.register(Ids.of(WFMedical.MOD_ID, "body"), 0, root -> {
             root.then(Commands.literal("query")
                     .executes(ctx -> cmdQuery(ctx.getSource(), self(ctx)))
                     .then(Commands.argument("targets", EntityArgument.players())

@@ -8,11 +8,12 @@ import com.wf.wfmedical.treatment.MedicalActionService;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import com.wf.wflib.platform.ids.Ids;
 
 public record MedicalActionPacket(ResourceLocation itemId, LimbType limb, int targetEntityId) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<MedicalActionPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "medical_action"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "medical_action"));
 
     public static final StreamCodec<FriendlyByteBuf, MedicalActionPacket> STREAM_CODEC =
             CustomPacketPayload.codec(MedicalActionPacket::encode, MedicalActionPacket::decode);

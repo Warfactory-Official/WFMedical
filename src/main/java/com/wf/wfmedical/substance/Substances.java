@@ -4,22 +4,23 @@ import com.wf.wfmedical.WFMedical;
 import com.wf.wflib.core.api.WFRegistry;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Substances by injecting item RL. */
 public final class Substances {
 
     public static final WFRegistry<Substance> SUBSTANCES = WFRegistry.create("substances");
 
-    public static final ResourceLocation MORPHINE = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "morphine_syringe");
-    public static final ResourceLocation NALOXONE = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "naloxone_syringe");
-    public static final ResourceLocation COMBAT_STIMULANT = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "combat_stimulant_i");
+    public static final ResourceLocation MORPHINE = Ids.of(WFMedical.MOD_ID, "morphine_syringe");
+    public static final ResourceLocation NALOXONE = Ids.of(WFMedical.MOD_ID, "naloxone_syringe");
+    public static final ResourceLocation COMBAT_STIMULANT = Ids.of(WFMedical.MOD_ID, "combat_stimulant_i");
 
     private Substances() {
     }
 
     @Nullable
     public static Substance get(@Nullable String itemId) {
-        ResourceLocation key = itemId == null ? null : ResourceLocation.tryParse(itemId);
+        ResourceLocation key = itemId == null ? null : Ids.tryParse(itemId);
         return key == null ? null : SUBSTANCES.get(key);
     }
 

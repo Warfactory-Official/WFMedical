@@ -5,14 +5,14 @@ import com.wf.wfmedical.treatment.MedicalActionService;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Client request to begin manual resuscitation on a downed casualty. Carries no item: CPR needs none. */
 public record ResuscitatePacket(int targetEntityId) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<ResuscitatePacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "resuscitate"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "resuscitate"));
 
     public static final StreamCodec<FriendlyByteBuf, ResuscitatePacket> STREAM_CODEC =
             CustomPacketPayload.codec(ResuscitatePacket::encode, ResuscitatePacket::decode);

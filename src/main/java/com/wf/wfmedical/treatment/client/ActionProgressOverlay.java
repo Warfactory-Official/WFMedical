@@ -14,10 +14,10 @@ import com.wf.wflib.ui.api.WidgetDef;
 import com.wf.wflib.ui.api.widget.Point;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
 import java.util.Locale;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Treatment progress: HUD layer + {@link #bar} shared with the sheet. */
 public final class ActionProgressOverlay implements UiHud.Source {
@@ -60,7 +60,7 @@ public final class ActionProgressOverlay implements UiHud.Source {
             return;
         }
         if (hud == null) {
-            hud = new UiLayout(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "action_progress"),
+            hud = new UiLayout(Ids.of(WFMedical.MOD_ID, "action_progress"),
                     Ui.place("ui.width / 2 - " + BAR_WIDTH / 2, "ui.height - 71", Point.TOP_LEFT, bar(BAR_WIDTH)), 0)
                     .instantiate();
         }

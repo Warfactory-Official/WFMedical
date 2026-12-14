@@ -3,14 +3,14 @@ package com.wf.wfmedical.treatment.network;
 import com.wf.wfmedical.WFMedical;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.FriendlyByteBuf;
 import com.wf.wfmedical.body.network.MedicalSyncPacket;
+import com.wf.wflib.platform.ids.Ids;
 
 public record TargetSheetInfoPacket(int targetEntityId, MedicalSyncPacket snapshot, int tourniquetMask) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<TargetSheetInfoPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "target_sheet_info"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "target_sheet_info"));
 
     public static final StreamCodec<FriendlyByteBuf, TargetSheetInfoPacket> STREAM_CODEC =
             CustomPacketPayload.codec(TargetSheetInfoPacket::encode, TargetSheetInfoPacket::decode);

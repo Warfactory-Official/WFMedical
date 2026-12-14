@@ -10,8 +10,8 @@ import com.wf.wflib.ui.api.UiLayout;
 import com.wf.wflib.ui.api.widget.Point;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import com.wf.wflib.platform.ids.Ids;
 
 public final class HealthBarOverlay implements UiHud.Source {
 
@@ -49,7 +49,7 @@ public final class HealthBarOverlay implements UiHud.Source {
             return;
         }
         if (hud == null) {
-            hud = new UiLayout(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "health"),
+            hud = new UiLayout(Ids.of(WFMedical.MOD_ID, "health"),
                     Ui.place("ui.width / 2 - 91", "ui.height - medical_health.top", Point.TOP_LEFT,
                             Ui.sized(BAR_WIDTH, BAR_HEIGHT, Ui.stack(
                                     Ui.bar(BAR_WIDTH, BAR_HEIGHT,

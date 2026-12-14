@@ -33,13 +33,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import com.wf.wflib.smoking.api.SmokingContent;
+import com.wf.wflib.platform.ids.Ids;
 
 /** WFLib fixtures shared by the strike, stress and artefact suites. */
 @EventBusSubscriber(modid = WFMedical.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class WfLibRounds {
 
     /** Straight, no drag or gravity, 4 damage, stops on bodies, headshot x2. */
-    private static final ResourceLocation ROUND = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "test_round");
+    private static final ResourceLocation ROUND = Ids.of(WFMedical.MOD_ID, "test_round");
     public static final float DAMAGE = 4.0F;
     /** {@link #strike} msgId: no heuristic match. */
     public static final String MSG_ID = "wfmedical_test_strike";

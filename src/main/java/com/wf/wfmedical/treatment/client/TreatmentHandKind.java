@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import com.wf.wflib.platform.ids.Ids;
 
 /** First-person treatment clip of an item: {@code assets/wfmedical/treatment/<name>.json} (tools/treatment). */
 public enum TreatmentHandKind {
@@ -20,12 +21,12 @@ public enum TreatmentHandKind {
 
     TreatmentHandKind(String... tracks) {
         String name = name().toLowerCase(Locale.ROOT);
-        this.clip = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "treatment/" + name + ".json");
+        this.clip = Ids.of(WFMedical.MOD_ID, "treatment/" + name + ".json");
         this.tracks = tracks;
     }
 
     public ResourceLocation model(String track) {
-        return ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID,
+        return Ids.of(WFMedical.MOD_ID,
                 "models/treatment/" + name().toLowerCase(Locale.ROOT) + "_" + track + ".glb");
     }
 

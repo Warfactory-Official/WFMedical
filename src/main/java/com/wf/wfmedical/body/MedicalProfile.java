@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.UUID;
+import com.wf.wflib.platform.nbt.Nbt;
 
 public final class MedicalProfile {
 
@@ -547,7 +548,7 @@ public final class MedicalProfile {
         tag.putFloat("Stimulant", stimulant);
         tag.putLong("StimulantEnd", stimulantEndTick);
         if (lastDamagingPlayer != null) {
-            tag.putUUID("LastDamagingPlayer", lastDamagingPlayer);
+            Nbt.putUUID(tag, "LastDamagingPlayer", lastDamagingPlayer);
             tag.putLong("LastDamageTick", lastDamageTick);
         }
         CompoundTag limbTag = new CompoundTag();
@@ -559,34 +560,34 @@ public final class MedicalProfile {
     }
 
     public void load(CompoundTag tag, TraumaTypes.Lookup registry) {
-        this.maxBloodMl = tag.contains("MaxBloodMl") ? tag.getDouble("MaxBloodMl") : this.maxBloodMl;
-        double loadedBlood = tag.getDouble("BloodMl");
+        this.maxBloodMl = Nbt.contains(tag, "MaxBloodMl") ? Nbt.getDouble(tag, "MaxBloodMl") : this.maxBloodMl;
+        double loadedBlood = Nbt.getDouble(tag, "BloodMl");
         this.bloodMl = Math.max(0.0D, Math.min(loadedBlood, this.maxBloodMl));
-        this.state = HealthState.byName(tag.getString("State"), HealthState.HEALTHY);
-        this.heartRate = tag.contains("HeartRate") ? Math.max(0.0F, tag.getFloat("HeartRate")) : DEFAULT_HEART_RATE;
-        this.stress = Math.clamp(tag.getFloat("Stress"), 0.0F, 1.0F);
-        if (tag.contains("BleedoutSince")) {
-            this.bleedoutSinceTick = tag.getLong("BleedoutSince");
+        this.state = HealthState.byName(Nbt.getString(tag, "State"), HealthState.HEALTHY);
+        this.heartRate = Nbt.contains(tag, "HeartRate") ? Math.max(0.0F, Nbt.getFloat(tag, "HeartRate")) : DEFAULT_HEART_RATE;
+        this.stress = Math.clamp(Nbt.getFloat(tag, "Stress"), 0.0F, 1.0F);
+        if (Nbt.contains(tag, "BleedoutSince")) {
+            this.bleedoutSinceTick = Nbt.getLong(tag, "BleedoutSince");
         } else {
-            this.bleedoutSinceTick = tag.getLong("KnockdownSince");
+            this.bleedoutSinceTick = Nbt.getLong(tag, "KnockdownSince");
         }
-        this.painSuppression = Math.max(0.0F, Math.min(tag.getFloat("PainSuppression"), 1.0F));
-        this.drugLoad = Math.max(0.0F, tag.getFloat("DrugLoad"));
-        this.clottingBoost = Math.max(0.0F, Math.min(tag.getFloat("ClottingBoost"), 1.0F));
-        this.clottingBoostEndTick = tag.getLong("ClottingBoostEnd");
-        this.stimulant = Math.max(0.0F, Math.min(tag.getFloat("Stimulant"), 1.0F));
-        this.stimulantEndTick = tag.getLong("StimulantEnd");
-        if (tag.hasUUID("LastDamagingPlayer")) {
-            this.lastDamagingPlayer = tag.getUUID("LastDamagingPlayer");
-            this.lastDamageTick = tag.getLong("LastDamageTick");
+        this.painSuppression = Math.max(0.0F, Math.min(Nbt.getFloat(tag, "PainSuppression"), 1.0F));
+        this.drugLoad = Math.max(0.0F, Nbt.getFloat(tag, "DrugLoad"));
+        this.clottingBoost = Math.max(0.0F, Math.min(Nbt.getFloat(tag, "ClottingBoost"), 1.0F));
+        this.clottingBoostEndTick = Nbt.getLong(tag, "ClottingBoostEnd");
+        this.stimulant = Math.max(0.0F, Math.min(Nbt.getFloat(tag, "Stimulant"), 1.0F));
+        this.stimulantEndTick = Nbt.getLong(tag, "StimulantEnd");
+        if (Nbt.hasUUID(tag, "LastDamagingPlayer")) {
+            this.lastDamagingPlayer = Nbt.getUUID(tag, "LastDamagingPlayer");
+            this.lastDamageTick = Nbt.getLong(tag, "LastDamageTick");
         } else {
             this.lastDamagingPlayer = null;
             this.lastDamageTick = Long.MIN_VALUE;
         }
-        CompoundTag limbTag = tag.getCompound("Limbs");
+        CompoundTag limbTag = Nbt.getCompound(tag, "Limbs");
         for (LimbType lt : LimbType.VALUES) {
-            if (limbTag.contains(lt.name())) {
-                limbs.get(lt).load(limbTag.getCompound(lt.name()), registry);
+            if (Nbt.contains(limbTag, lt.name())) {
+                limbs.get(lt).load(Nbt.getCompound(limbTag, lt.name()), registry);
             }
         }
         this.dirty = true;

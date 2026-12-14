@@ -20,6 +20,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import com.wf.wflib.platform.ids.Ids;
 
 /**
  * Hit reactions after xray-monolith: every hit flinches the victim's body from the side it came from
@@ -28,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class HitReactions {
 
-    private static final ResourceLocation SLOW_ID = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "stagger");
+    private static final ResourceLocation SLOW_ID = Ids.of(WFMedical.MOD_ID, "stagger");
     private static final float LEG_EXTRA_SLOW = 0.3F;
     private static final double MAX_SLOW = 0.9D;
     private static final double SHOVE = 0.12D;

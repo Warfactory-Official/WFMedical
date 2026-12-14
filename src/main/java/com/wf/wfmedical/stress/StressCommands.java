@@ -5,12 +5,12 @@ import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.MedicalEngine;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.*;
 import com.wf.wfmedical.body.BodyHooks;
+import com.wf.wflib.platform.ids.Ids;
 import static com.wf.wfmedical.body.MedicalCommands.*;
 
 /** {@code /wfmedical} suppression, stress. */
@@ -20,7 +20,7 @@ public final class StressCommands {
     }
 
     static void register() {
-        BodyHooks.SUBCOMMANDS.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "stress"), -100, root -> {
+        BodyHooks.SUBCOMMANDS.register(Ids.of(WFMedical.MOD_ID, "stress"), -100, root -> {
             root.then(Commands.literal("suppression")
                     .then(Commands.literal("set")
                             .then(Commands.argument("targets", EntityArgument.players())

@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.treatment.TreatmentContent;
-import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -15,6 +14,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import com.wf.wfmedical.substance.SubstanceContent;
 import java.util.stream.Stream;
+import com.wf.wflib.platform.ids.Ids;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -43,7 +43,7 @@ class TreatmentHandKindTest {
 
     @Test
     void foreignItemsStayVanilla() {
-        assertNull(TreatmentHandKind.of(ResourceLocation.fromNamespaceAndPath("minecraft", "bandage")));
+        assertNull(TreatmentHandKind.of(Ids.of("minecraft", "bandage")));
     }
 
     @Test

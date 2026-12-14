@@ -10,6 +10,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import com.wf.wflib.platform.ids.Ids;
 
 @OnlyIn(Dist.CLIENT)
 public final class UnconsciousOverlay implements LayeredDraw.Layer {
@@ -17,10 +18,10 @@ public final class UnconsciousOverlay implements LayeredDraw.Layer {
     public static final LayeredDraw.Layer INSTANCE = new UnconsciousOverlay();
 
     public static final ResourceLocation OVERLAY_ID =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "unconscious");
+            Ids.of(WFMedical.MOD_ID, "unconscious");
 
     private static final ResourceLocation VIGNETTE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("minecraft", "textures/misc/vignette.png");
+            Ids.of("minecraft", "textures/misc/vignette.png");
 
     private static final float FADE_STEP = 0.06F;
     private static final float FADE_EPSILON = 0.001F;

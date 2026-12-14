@@ -3,7 +3,6 @@ package com.wf.wfmedical.body.network;
 import com.wf.wfmedical.WFMedical;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 import com.wf.wfmedical.body.DerivedStats;
 import com.wf.wfmedical.body.HealthState;
 import com.wf.wfmedical.body.MedicalProfile;
@@ -14,12 +13,13 @@ import net.minecraft.network.FriendlyByteBuf;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.wf.wflib.platform.ids.Ids;
 
 public record MedicalSyncPacket(DerivedStats stats, LimbSummary[] limbs, double bloodMl, double maxBloodMl,
                                 float painSuppression, float drugLoad, HealthState state, float deathProgress) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<MedicalSyncPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "medical_sync"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "medical_sync"));
 
     public static final StreamCodec<FriendlyByteBuf, MedicalSyncPacket> STREAM_CODEC =
             CustomPacketPayload.codec(MedicalSyncPacket::encode, MedicalSyncPacket::decode);

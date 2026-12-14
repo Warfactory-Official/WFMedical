@@ -16,7 +16,6 @@ import com.wf.wflib.round.api.RoundDamageSource;
 import com.wf.wflib.round.api.Rounds;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -25,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.wf.wflib.platform.ids.Ids;
 
 /** WFLabs {@code wfmedical:wounds} rows (one seeded sample) == the wounds a real player gets from the same strike. */
 @GameTestHolder(WFMedical.MOD_ID)
@@ -46,7 +46,7 @@ public class LabGameTest {
                 new Case("wflib:7.62x51/ball", "none", LimbType.LEFT_LEG),
                 new Case("wflib:7.62x51/ball", "wflib:plate_carrier", LimbType.RIGHT_ARM)};
         for (Case c : cases) {
-            KineticPreset p = KineticPresets.get(ResourceLocation.parse(c.round()));
+            KineticPreset p = KineticPresets.get(Ids.parse(c.round()));
             List<Object[]> rows = new ArrayList<>();
             LabContext ctx = LabContext.of(helper.getLevel(), new double[]{0.0}, id -> id.equals(c.round()),
                     Map.of("wound_samples", "1", "armor", c.armor().equals("none") ? "none" : c.armor().split("\\+")[0]));
@@ -77,7 +77,7 @@ public class LabGameTest {
     @GameTest(templateNamespace = WFMedical.MOD_ID, template = TEMPLATE, batch = "wfmedical_labs", timeoutTicks = 600)
     public static void bodyStageArmourNeverWorse(GameTestHelper helper) {
         String round = "wflib:7.62x51/ball";
-        KineticPreset p = KineticPresets.get(ResourceLocation.parse(round));
+        KineticPreset p = KineticPresets.get(Ids.parse(round));
         LabContext ctx = LabContext.of(helper.getLevel(), new double[]{10.0}, id -> id.equals(round),
                 Map.of("hit_samples", "400"));
         ScenarioState in = new ScenarioState("wflib:7.62x51/ball", round, p, 800.0, 1.0, 100.0);

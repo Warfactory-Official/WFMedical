@@ -13,13 +13,14 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
+import com.wf.wflib.platform.ids.Ids;
 
 public final class TourniquetLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 
     public static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "textures/entity/tourniquet.png");
+            Ids.of(WFMedical.MOD_ID, "textures/entity/tourniquet.png");
     private static final ResourceLocation MODEL_LOC =
-            ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "models/entity/tourniquet.obj");
+            Ids.of(WFMedical.MOD_ID, "models/entity/tourniquet.obj");
 
 
     public static final float SCALE = 1.1F;

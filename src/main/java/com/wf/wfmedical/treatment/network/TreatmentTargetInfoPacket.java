@@ -7,12 +7,13 @@ import com.wf.wfmedical.body.network.MedicalSyncPacket.LimbSummary;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import com.wf.wfmedical.body.network.MedicalSyncPacket;
+import com.wf.wflib.platform.ids.Ids;
 
 public record TreatmentTargetInfoPacket(int targetEntityId, ResourceLocation itemId, LimbSummary[] limbs,
                                         int treatableMask) implements CustomPacketPayload {
 
     public static final CustomPacketPayload.Type<TreatmentTargetInfoPacket> TYPE =
-            new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "treatment_target_info"));
+            new CustomPacketPayload.Type<>(Ids.of(WFMedical.MOD_ID, "treatment_target_info"));
 
     public static final StreamCodec<FriendlyByteBuf, TreatmentTargetInfoPacket> STREAM_CODEC =
             CustomPacketPayload.codec(TreatmentTargetInfoPacket::encode, TreatmentTargetInfoPacket::decode);

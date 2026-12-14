@@ -34,8 +34,8 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-          # ForgeGradle output: build/libs/<archivesName>-<version>.jar, where archivesName = mod_id.
-          echo "artifact=build/libs/${MOD_ID}-${VERSION}.jar" >> "$GITHUB_OUTPUT"
+          # Stonecutter node output: versions/1.21.1-neoforge/build/libs/<archivesName>-<version>.jar, where archivesName = mod_id.
+          echo "artifact=versions/1.21.1-neoforge/build/libs/${MOD_ID}-${VERSION}.jar" >> "$GITHUB_OUTPUT"
 
       - name: Check for existing release
         id: check
@@ -54,7 +54,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Gradle
         if: steps.check.outputs.exists == 'false'

@@ -8,13 +8,13 @@ import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.MedicalEngine;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.*;
 import com.wf.wfmedical.body.BodyHooks;
+import com.wf.wflib.platform.ids.Ids;
 import static com.wf.wfmedical.body.MedicalCommands.*;
 
 /** {@code /wfmedical} drug, substance. */
@@ -24,7 +24,7 @@ public final class SubstanceCommands {
     }
 
     static void register() {
-        BodyHooks.SUBCOMMANDS.register(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "substance"), -200, root -> {
+        BodyHooks.SUBCOMMANDS.register(Ids.of(WFMedical.MOD_ID, "substance"), -200, root -> {
             root.then(Commands.literal("drug")
                     .then(Commands.literal("set")
                             .then(Commands.argument("targets", EntityArgument.players())

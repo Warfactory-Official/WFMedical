@@ -43,11 +43,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import com.wf.wflib.platform.ids.Ids;
 
 /** Medical sheet: self ({@code targetId < 0}) or a treated player. View state refreshed per client tick. */
 public final class MedInteractionScreen {
 
-    public static final ResourceLocation LAYOUT_ID = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "sheet");
+    public static final ResourceLocation LAYOUT_ID = Ids.of(WFMedical.MOD_ID, "sheet");
 
     private static final MedInteractionScreen VIEW = new MedInteractionScreen();
     static final Subject<MedInteractionScreen> SUBJECT =

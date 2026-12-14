@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashMap;
 import java.util.Map;
+import com.wf.wflib.platform.ids.Ids;
 
 public final class MedicalItemRenderer extends BlockEntityWithoutLevelRenderer {
 
@@ -47,7 +48,7 @@ public final class MedicalItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (m == null) {
             return;
         }
-        ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "textures/item/" + name + ".png");
+        ResourceLocation tex = Ids.of(WFMedical.MOD_ID, "textures/item/" + name + ".png");
         pose.pushPose();
         pose.translate(0.5, 0.5, 0.5);
         pose.scale(BASE_SCALE, BASE_SCALE, BASE_SCALE);
@@ -62,7 +63,7 @@ public final class MedicalItemRenderer extends BlockEntityWithoutLevelRenderer {
         }
         ObjModel m = models.get(name);
         if (m == null) {
-            m = ObjModel.load(ResourceLocation.fromNamespaceAndPath(WFMedical.MOD_ID, "models/item/" + name + ".obj"));
+            m = ObjModel.load(Ids.of(WFMedical.MOD_ID, "models/item/" + name + ".obj"));
             if (m == null) {
                 missing.put(name, Boolean.TRUE);
                 return null;
