@@ -78,15 +78,18 @@ public final class UnconsciousOverlay implements LayeredDraw.Layer {
 
         float uniformDark = clamp01(fade * UNIFORM_DARK_BASE + black);
         int dimArgb = ((int) (uniformDark * 255.0F) << 24);
+        // batched draws (ImmediatelyFast, fill) see the depth mask at flush, not at the call
+        graphics.flush();
+        RenderSystem.depthMask(false);
         graphics.fill(0, 0, screenW, screenH, dimArgb);
 
         float vignetteAlpha = Math.min(fade * VIGNETTE_STRENGTH, VIGNETTE_MAX);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.depthMask(false);
         RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, vignetteAlpha);
         graphics.blit(VIGNETTE_TEXTURE, 0, 0, Z_OFFSET, 0.0F, 0.0F, screenW, screenH, screenW, screenH);
 
+        graphics.flush();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();

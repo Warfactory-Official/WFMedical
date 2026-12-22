@@ -72,6 +72,8 @@ public final class StressVignetteOverlay implements LayeredDraw.Layer {
         int w = graphics.guiWidth();
         int h = graphics.guiHeight();
         RenderSystem.enableBlend();
+        // batched draws (ImmediatelyFast, fill) see the depth mask at flush, not at the call
+        graphics.flush();
         RenderSystem.depthMask(false);
         RenderSystem.blendFuncSeparate(
                 GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
@@ -83,6 +85,7 @@ public final class StressVignetteOverlay implements LayeredDraw.Layer {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, Math.min(alpha * SECOND_PASS, 1.0F));
             graphics.blit(tex, 0, 0, Z_OFFSET, 0.0F, 0.0F, w, h, w, h);
         }
+        graphics.flush();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();

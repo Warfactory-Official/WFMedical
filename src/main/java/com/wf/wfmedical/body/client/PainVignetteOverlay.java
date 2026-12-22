@@ -89,6 +89,8 @@ public final class PainVignetteOverlay implements LayeredDraw.Layer {
         float modulation = (1.0F - PULSE_DEPTH) + PULSE_DEPTH * pulse;
 
         RenderSystem.enableBlend();
+        // batched draws (ImmediatelyFast, fill) see the depth mask at flush, not at the call
+        graphics.flush();
         RenderSystem.depthMask(false);
 
         if (asphyxiating) {
@@ -105,6 +107,7 @@ public final class PainVignetteOverlay implements LayeredDraw.Layer {
             }
         }
 
+        graphics.flush();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
