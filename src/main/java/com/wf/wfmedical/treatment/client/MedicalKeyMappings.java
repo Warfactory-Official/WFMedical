@@ -16,18 +16,10 @@ public final class MedicalKeyMappings {
             GLFW.GLFW_KEY_H,
             BodyKeys.CATEGORY);
 
-    public static final KeyMapping OPEN_RADIAL = new KeyMapping(
-            "key.wfmedical.open_radial",
-            KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_G,
-            BodyKeys.CATEGORY);
-
     private MedicalKeyMappings() {
     }
 
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(OPEN_SHEET);
-        event.register(OPEN_RADIAL);
     }
 }

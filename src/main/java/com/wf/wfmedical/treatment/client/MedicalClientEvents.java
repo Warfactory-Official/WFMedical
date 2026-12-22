@@ -1,5 +1,6 @@
 package com.wf.wfmedical.treatment.client;
 
+import com.wf.wflib.core.api.client.KeyClaims;
 import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.network.BodyNetwork;
 import com.wf.wfmedical.treatment.network.TargetSheetRequestPacket;
@@ -27,10 +28,12 @@ public final class MedicalClientEvents {
         pollTargetSheet(mc);
         if (mc.player == null || mc.screen != null) {
             BodyClientEvents.drain(MedicalKeyMappings.OPEN_SHEET);
-            BodyClientEvents.drain(MedicalKeyMappings.OPEN_RADIAL);
             return;
         }
         while (MedicalKeyMappings.OPEN_SHEET.consumeClick()) {
+            if (KeyClaims.taken(MedicalKeyMappings.OPEN_SHEET)) {
+                continue;
+            }
             int targetId = TreatmentInteractions.pickTargetEntityId();
             if (targetId >= 0) {
                 MedInteractionScreen.markPendingOpen(targetId);

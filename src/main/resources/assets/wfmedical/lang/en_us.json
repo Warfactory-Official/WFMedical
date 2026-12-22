@@ -16,7 +16,6 @@
   "item.wfmedical.combat_stimulant_i": "Combat Stimulant I",
   "key.categories.wfmedical": "Warfactory Medical",
   "key.wfmedical.open_sheet": "Open Medical Sheet",
-  "key.wfmedical.open_radial": "Medical Interaction Menu",
   "key.wfmedical.give_up": "Give Up (when downed)",
   "key.wfmedical.toggle_debug": "Toggle Medical Debug",
   "key.wfmedical.toggle_screen_fx": "Debug: Toggle All Screen Effects",

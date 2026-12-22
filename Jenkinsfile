@@ -2,7 +2,8 @@
 
 wfBuild(
     repo: 'WFMedical',
-    upstream: ['WfLib/main'],
+    upstream: ['WfLib/main', 'Advanced-Hitbox-Framework/main', 'GemRender/main'],
+    await: ['WfLib/main', 'Advanced-Hitbox-Framework/main', 'GemRender/main'],
     jdk: '21',
     branches: ['neoforge-1.21.1'],
     build: 'build --no-daemon --stacktrace',

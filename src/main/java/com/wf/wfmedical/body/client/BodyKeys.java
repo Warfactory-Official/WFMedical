@@ -21,7 +21,7 @@ public final class BodyKeys {
             "key.wfmedical.toggle_debug",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_J,
+            GLFW.GLFW_KEY_UNKNOWN,
             CATEGORY);
 
     public static final KeyMapping TOGGLE_SCREEN_FX = new KeyMapping(
