@@ -83,7 +83,7 @@ public final class TreatmentDefinitions {
         m.put("wfmedical:hemostatic", new Treatment(TreatmentAction.BOOST_CLOTTING,
                 Collections.emptySet(), 0.6F, 0.0D, 50, false));
         m.put("wfmedical:tourniquet", new Treatment(TreatmentAction.APPLY_TOURNIQUET,
-                Collections.emptySet(), 0.0F, 0.0D, 20, false));
+                Collections.emptySet(), 0.0F, 0.0D, 30, false));
         m.put("wfmedical:medkit", new Treatment(TreatmentAction.HEAL_TRAUMA,
                 Collections.emptySet(), 1.0F, 250.0D, 180, true));
         m.put("wfmedical:burn_ointment", new Treatment(TreatmentAction.TREAT_BURN,

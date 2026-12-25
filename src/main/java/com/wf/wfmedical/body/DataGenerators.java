@@ -4,8 +4,8 @@ import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.substance.SubstanceContent;
 import com.wf.wfmedical.treatment.TreatmentContent;
 import java.util.stream.Stream;
+import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.data.PackOutput;
-import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
@@ -15,7 +15,6 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import com.wf.wflib.platform.ids.Ids;
 
 @EventBusSubscriber(modid = WFMedical.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class DataGenerators {
@@ -40,33 +39,30 @@ public final class DataGenerators {
             for (DeferredHolder<Item, ? extends Item> item : Stream.concat(
                     TreatmentContent.ITEMS.stream(), SubstanceContent.ITEMS.stream()).toList()) {
                 String name = item.getId().getPath();
-                if (existingFileHelper.exists(Ids.of(WFMedical.MOD_ID, name),
-                        PackType.CLIENT_RESOURCES, ".obj", "models/item")) {
-                    objItem(name);
-                } else {
-                    basicItem(item.get());
+                switch (name) {
+                    case "medkit" -> glbItem(name, 32, -38, 0);
+                    case "tourniquet" -> glbItem(name, 18, -48, 0);
+                    case "morphine_syringe", "naloxone_syringe", "local_anesthetic", "combat_stimulant_i",
+                         "antirad_shot", "splint" -> glbItem(name, 0, 0, -45);
+                    default -> glbItem(name, 12, -24, 0);
                 }
             }
         }
 
-        private void objItem(String name) {
+        /** Model front = +Z; rotation = GUI / item frame, degrees. */
+        private void glbItem(String name, float x, float y, float z) {
             getBuilder(name)
                     .parent(new ModelFile.UncheckedModelFile("builtin/entity"))
+                    .guiLight(BlockModel.GuiLight.SIDE)
+                    .texture("particle", modLoc("item/" + name))
                     .transforms()
-                    .transform(ItemDisplayContext.GUI)
-                    .rotation(30, 225, 0).scale(0.625F).end()
-                    .transform(ItemDisplayContext.GROUND)
-                    .translation(0, 3, 0).scale(0.25F).end()
-                    .transform(ItemDisplayContext.FIXED)
-                    .rotation(0, 180, 0).scale(0.5F).end()
-                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
-                    .rotation(75, 45, 0).translation(0, 2.5F, 0).scale(0.375F).end()
-                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
-                    .rotation(75, 45, 0).translation(0, 2.5F, 0).scale(0.375F).end()
-                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
-                    .rotation(0, 45, 0).scale(0.4F).end()
-                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND)
-                    .rotation(0, 225, 0).scale(0.4F).end()
+                    .transform(ItemDisplayContext.GUI).rotation(x, y, z).end()
+                    .transform(ItemDisplayContext.FIXED).rotation(x, y + 180, z).end()
+                    .transform(ItemDisplayContext.GROUND).translation(0, 3, 0).scale(0.45F).end()
+                    .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(90, 180, 0).translation(0, 1, 1).end()
+                    .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).rotation(90, 180, 0).translation(0, 1, 1).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, -20, 0).translation(0, 3, 0).end()
+                    .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 20, 0).translation(0, 3, 0).end()
                     .end();
         }
     }

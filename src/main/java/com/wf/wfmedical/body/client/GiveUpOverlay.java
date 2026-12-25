@@ -1,22 +1,17 @@
 package com.wf.wfmedical.body.client;
 
+import com.wf.wflib.corpse.api.client.OwnSight;
 import net.minecraft.client.Minecraft;
-import com.wf.wfmedical.WFMedical;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import com.wf.wflib.platform.ids.Ids;
 
 @OnlyIn(Dist.CLIENT)
-public final class GiveUpOverlay implements LayeredDraw.Layer {
+public final class GiveUpOverlay implements OwnSight.Overlay {
 
-    public static final LayeredDraw.Layer INSTANCE = new GiveUpOverlay();
-    public static final ResourceLocation OVERLAY_ID =
-            Ids.of(WFMedical.MOD_ID, "give_up");
+    public static final OwnSight.Overlay INSTANCE = new GiveUpOverlay();
 
     private static final int BAR_WIDTH = 160;
     private static final int BAR_HEIGHT = 6;

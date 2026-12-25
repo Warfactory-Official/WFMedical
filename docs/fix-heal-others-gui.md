@@ -57,8 +57,8 @@ There are two separate GUI systems. Only the **limb wheel** flow can target anot
    (locks the hotbar slot client-side) → `MedicalActionPacket(itemId, limb, targetId)`.
 7. **Server start** — `MedicalActionService.start` (line 56): validates creative-immunity, actor hands
    (`MedicalState.isHandsDisabled`), no treatment already running, item present (`slotToLock`), and the
-   target (alive, within 6 blocks, has the `MEDICAL` capability). Tourniquets apply **instantly**
-   (`applyTourniquet`, line 260); everything else records a timed active treatment on the **actor's**
+   target (alive, within 6 blocks, has the `MEDICAL` capability). Records
+   a timed active treatment on the **actor's**
    profile (`MedicalProfile.setActiveTreatment`, `core/MedicalProfile.java:568`) and sends the actor an
    `ActiveTreatmentPacket` (drives `ActionProgressOverlay` + the client item lock in
    `TreatmentInteractions.onClientTick`).

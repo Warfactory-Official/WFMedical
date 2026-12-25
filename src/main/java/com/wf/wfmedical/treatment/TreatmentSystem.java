@@ -103,7 +103,7 @@ public final class TreatmentSystem implements MedicalSystem {
         registrar.playToClient(ActiveTreatmentPacket.TYPE, ActiveTreatmentPacket.STREAM_CODEC,
                 (packet, ctx) -> ClientTreatmentCache.setActiveTreatment(packet));
         registrar.playToClient(TreatmentPosePacket.TYPE, TreatmentPosePacket.STREAM_CODEC,
-                (packet, ctx) -> MedicalPoses.client(packet.entityId(), packet.kind()));
+                (packet, ctx) -> MedicalPoses.client(packet.entityId(), packet.active()));
         registrar.playToServer(RemoveTourniquetPacket.TYPE, RemoveTourniquetPacket.STREAM_CODEC,
                 (packet, ctx) -> packet.handleServer(sender(ctx)));
         registrar.playToServer(ResuscitatePacket.TYPE, ResuscitatePacket.STREAM_CODEC,

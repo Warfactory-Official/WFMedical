@@ -73,6 +73,7 @@
   "gui.wfmedical.wheel.target": "Target",
   "gui.wfmedical.tourniquet.remove": "Remove Tourniquet",
   "gui.wfmedical.action.generic": "Treatment",
+  "gui.wfmedical.action.resuscitate": "Resuscitating",
   "gui.wfmedical.action.reduce_bleeding": "Stopping Bleeding",
   "gui.wfmedical.action.suture_wound": "Suturing Wound",
   "gui.wfmedical.action.stabilize_fracture": "Splinting Fracture",

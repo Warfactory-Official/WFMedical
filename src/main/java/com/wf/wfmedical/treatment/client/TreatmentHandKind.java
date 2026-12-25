@@ -1,44 +1,49 @@
 package com.wf.wfmedical.treatment.client;
 
 import com.wf.wfmedical.WFMedical;
+import com.wf.wflib.platform.ids.Ids;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
-import com.wf.wflib.platform.ids.Ids;
 
-/** First-person treatment clip of an item: {@code assets/wfmedical/treatment/<name>.json} (tools/treatment). */
+/** First-person treatment clip: {@code assets/wfmedical/treatment/<name>.json} (tools/treatment/clips.py). */
 public enum TreatmentHandKind {
-    BANDAGE("item"),
-    TOURNIQUET("item"),
-    MEDKIT("item", "lid"),
-    INJECTOR("item"),
-    SYRINGE("item");
+    BANDAGE,
+    TOURNIQUET,
+    SPLINT,
+    SUTURE_KIT,
+    BLOOD_BAG,
+    BURN_OINTMENT,
+    HEMOSTATIC,
+    PAINKILLERS,
+    MEDKIT,
+    SYRINGE,
+    INJECTOR,
+    RESUSCITATE;
 
-    public final ResourceLocation clip;
-    /** Prop tracks; model {@code models/treatment/<name>_<track>.glb}. */
-    public final String[] tracks;
+    public final ResourceLocation clip =
+            Ids.of(WFMedical.MOD_ID, "treatment/" + name().toLowerCase(Locale.ROOT) + ".json");
 
-    TreatmentHandKind(String... tracks) {
-        String name = name().toLowerCase(Locale.ROOT);
-        this.clip = Ids.of(WFMedical.MOD_ID, "treatment/" + name + ".json");
-        this.tracks = tracks;
+    public static ResourceLocation model(String name) {
+        return Ids.of(WFMedical.MOD_ID, "models/treatment/" + name + ".glb");
     }
 
-    public ResourceLocation model(String track) {
-        return Ids.of(WFMedical.MOD_ID,
-                "models/treatment/" + name().toLowerCase(Locale.ROOT) + "_" + track + ".glb");
-    }
-
-    /** Null => vanilla hands (oral items, foreign items). */
+    /** Null => vanilla hands. */
     @Nullable
     public static TreatmentHandKind of(ResourceLocation item) {
         if (!item.getNamespace().equals(WFMedical.MOD_ID)) {
             return null;
         }
         return switch (item.getPath()) {
-            case "bandage", "splint", "suture_kit", "blood_bag", "burn_ointment" -> BANDAGE;
+            case "bandage" -> BANDAGE;
             case "tourniquet" -> TOURNIQUET;
+            case "splint" -> SPLINT;
+            case "suture_kit" -> SUTURE_KIT;
+            case "blood_bag" -> BLOOD_BAG;
+            case "burn_ointment" -> BURN_OINTMENT;
+            case "hemostatic" -> HEMOSTATIC;
+            case "painkillers" -> PAINKILLERS;
             case "medkit" -> MEDKIT;
             case "antirad_shot", "combat_stimulant_i" -> INJECTOR;
             case "morphine_syringe", "naloxone_syringe", "local_anesthetic" -> SYRINGE;

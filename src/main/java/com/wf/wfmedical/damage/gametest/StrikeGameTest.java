@@ -55,7 +55,9 @@ public class StrikeGameTest {
             "KINETIC", DamageCategory.BALLISTIC,
             "HE", DamageCategory.EXPLOSION,
             "HEAT", DamageCategory.EXPLOSION,
-            "TANDEM_HEAT", DamageCategory.EXPLOSION);
+            "TANDEM_HEAT", DamageCategory.EXPLOSION,
+            "HESH", DamageCategory.EXPLOSION,
+            "EFP", DamageCategory.EXPLOSION);
 
     private static final List<Hurt> HURTS = new ArrayList<>();
     private static boolean recording;

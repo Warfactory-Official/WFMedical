@@ -37,16 +37,19 @@ public final class TreatmentNetwork {
     public static void sendActiveTreatment(ServerPlayer player, ActiveTreatmentPacket packet) {
         PacketDistributor.sendToPlayer(player, packet);
         IMedicalData data = MedicalAttachments.get(player);
-        MedicalPoses.Kind k = packet.active() && data != null
-                ? MedicalPoses.kind(data.getProfile().getActiveItemId()) : MedicalPoses.Kind.NONE;
-        MedicalPoses.server(player, k);
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new TreatmentPosePacket(player.getId(), k));
+        MedicalPoses.Active a = packet.active() && data != null ? new MedicalPoses.Active(
+                MedicalPoses.kind(packet.action(), data.getProfile().getActiveItemId()), packet.limb(),
+                packet.targetEntityId(),
+                player.level().getEntity(packet.targetEntityId()) instanceof LivingEntity patient && MedicalPoses.low(patient),
+                packet.totalTicks(), packet.startGameTime()) : null;
+        MedicalPoses.server(player, a);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new TreatmentPosePacket(player.getId(), a));
     }
 
     public static void sendTreatmentPoseTo(ServerPlayer viewer, ServerPlayer target) {
-        MedicalPoses.Kind k = MedicalPoses.server(target);
-        if (k != MedicalPoses.Kind.NONE) {
-            PacketDistributor.sendToPlayer(viewer, new TreatmentPosePacket(target.getId(), k));
+        MedicalPoses.Active a = MedicalPoses.of(target);
+        if (a != null) {
+            PacketDistributor.sendToPlayer(viewer, new TreatmentPosePacket(target.getId(), a));
         }
     }
 

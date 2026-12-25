@@ -16,12 +16,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import com.wf.wflib.corpse.api.client.OwnSight;
 import com.wf.wflib.platform.ids.Ids;
 
 @OnlyIn(Dist.CLIENT)
-public final class PainVignetteOverlay implements LayeredDraw.Layer {
+public final class PainVignetteOverlay implements LayeredDraw.Layer, OwnSight.Overlay {
 
-    public static final LayeredDraw.Layer INSTANCE = new PainVignetteOverlay();
+    public static final PainVignetteOverlay INSTANCE = new PainVignetteOverlay();
     public static final ResourceLocation OVERLAY_ID =
             Ids.of(WFMedical.MOD_ID, "pain_vignette");
 
@@ -86,7 +87,7 @@ public final class PainVignetteOverlay implements LayeredDraw.Layer {
         double phase = ((double) (level != null ? level.getGameTime() : 0L) + partialTick) * pulseSpeed;
         float s = 0.5F + 0.5F * Mth.sin((float) (phase % (2.0 * Math.PI)));
         float pulse = s * s;
-        float modulation = (1.0F - PULSE_DEPTH) + PULSE_DEPTH * pulse;
+        float modulation = ((1.0F - PULSE_DEPTH) + PULSE_DEPTH * pulse) * Math.max(0.0F, 1.0F - 2.5F * OwnSight.shut());
 
         RenderSystem.enableBlend();
         // batched draws (ImmediatelyFast, fill) see the depth mask at flush, not at the call

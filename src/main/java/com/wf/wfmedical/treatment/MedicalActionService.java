@@ -32,7 +32,7 @@ import com.wf.wflib.platform.ids.Ids;
 public final class MedicalActionService {
 
     /** Sentinel "item" for the item-less resuscitation channel. */
-    private static final String RESUSCITATE_ID = "wfmedical:resuscitate";
+    static final String RESUSCITATE_ID = "wfmedical:resuscitate";
 
     private MedicalActionService() {
     }
@@ -92,8 +92,9 @@ public final class MedicalActionService {
             }
         }
 
-        if (treatment != null && treatment.action() == TreatmentAction.APPLY_TOURNIQUET) {
-            return applyTourniquet(actor, slot, target, targetData, limb, item);
+        if (treatment != null && treatment.action() == TreatmentAction.APPLY_TOURNIQUET
+                && !TreatmentService.canTreatLimb(targetData.getProfile(), treatment, limb)) {
+            return false;
         }
 
         int totalTicks;
@@ -222,6 +223,8 @@ public final class MedicalActionService {
         boolean applied;
         if (dose != null) {
             applied = dose.apply(actor, target, targetData);
+        } else if (medical.getTreatment().action() == TreatmentAction.APPLY_TOURNIQUET) {
+            applied = applyTourniquet(target, targetData, medical.getTreatment(), actorProfile.getActiveLimb());
         } else {
             applied = TreatmentService.applyTargeted(targetData, actor.level().getGameTime(),
                     medical.getTreatment(), actorProfile.getActiveLimb());
@@ -261,30 +264,15 @@ public final class MedicalActionService {
         TreatmentNetwork.sendActiveTreatment(player, ActiveTreatmentPacket.inactive());
     }
 
-    private static boolean applyTourniquet(ServerPlayer actor, int actorSlot, LivingEntity target,
-                                           IMedicalData targetData, LimbType limb, Item item) {
-        if (limb == null || !(limb.isArm() || limb.isLeg())) {
-            return false;
-        }
+    private static boolean applyTourniquet(LivingEntity target, IMedicalData targetData, Treatment treatment,
+                                           LimbType limb) {
         MedicalProfile profile = targetData.getProfile();
-        Limb targetLimb = profile.limb(limb);
-        if (targetLimb.hasTourniquet()) {
+        if (!TreatmentService.canTreatLimb(profile, treatment, limb)) {
             return false;
         }
-        targetLimb.setTourniquet(true);
+        profile.limb(limb).setTourniquet(true);
         profile.markDirty();
         targetData.bumpRevision();
-        if (!actor.getAbilities().instabuild) {
-            ItemStack held = actor.getInventory().getItem(actorSlot);
-            if (!held.isEmpty() && held.getItem() == item) {
-                held.shrink(1);
-            } else {
-                int s = findItemSlot(actor, item);
-                if (s >= 0) {
-                    actor.getInventory().getItem(s).shrink(1);
-                }
-            }
-        }
         syncTarget(target, targetData);
         TreatmentNetwork.broadcastTourniquets(target, profile);
         return true;

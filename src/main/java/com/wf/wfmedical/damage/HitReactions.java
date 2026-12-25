@@ -130,9 +130,13 @@ public final class HitReactions {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
+        if (event.getEntity() instanceof ServerPlayer player) {
+            tick(player);
         }
+    }
+
+    /** {@code PlayerTickEvent.Post}. */
+    public static void tick(ServerPlayer player) {
         State st = STATES.get(player);
         if (st != null && st.staggerUntil != 0L && player.level().getGameTime() >= st.staggerUntil) {
             st.staggerUntil = 0L;

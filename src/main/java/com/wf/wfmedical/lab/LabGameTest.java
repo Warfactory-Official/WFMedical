@@ -42,7 +42,7 @@ public class LabGameTest {
                 new Case("wflib:5.56x45/ball", "none", LimbType.HEAD),
                 new Case("wflib:5.56x45/ball", "wflib:combat_helmet", LimbType.HEAD),
                 new Case("wflib:5.56x45/ball", "wflib:plate_carrier", LimbType.TORSO),
-                new Case("wflib:5.56x45/ball", "wflib:plate_carrier+wflib:steel_platex2", LimbType.TORSO),
+                new Case("wflib:5.56x45/ball", "wflib:plate_carrier+wflib:test_steel_platex2", LimbType.TORSO),
                 new Case("wflib:7.62x51/ball", "none", LimbType.LEFT_LEG),
                 new Case("wflib:7.62x51/ball", "wflib:plate_carrier", LimbType.RIGHT_ARM)};
         for (Case c : cases) {

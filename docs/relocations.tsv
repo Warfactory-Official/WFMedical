@@ -38,7 +38,7 @@ W2	class	com.wf.wfmedical.client.overlay.PainVignetteOverlay	com.wf.wfmedical.bo
 W2	class	com.wf.wfmedical.client.overlay.StressVignetteOverlay	com.wf.wfmedical.stress.client.StressVignetteOverlay
 W2	class	com.wf.wfmedical.client.overlay.UnconsciousOverlay	com.wf.wfmedical.body.client.UnconsciousOverlay
 W2	class	com.wf.wfmedical.client.render.MedicalItemRenderer	com.wf.wfmedical.treatment.client.MedicalItemRenderer
-W2	class	com.wf.wfmedical.client.render.ObjModel	com.wf.wfmedical.treatment.client.ObjModel
+W2	class	com.wf.wfmedical.client.render.ObjModel	deleted
 W2	class	com.wf.wfmedical.client.render.TourniquetArmRenderer	com.wf.wfmedical.treatment.client.TourniquetArmRenderer
 W2	class	com.wf.wfmedical.client.render.TourniquetLayer	com.wf.wfmedical.treatment.client.TourniquetLayer
 W2	class	com.wf.wfmedical.client.screen.ClientPlayerSkins	com.wf.wfmedical.treatment.client.ClientPlayerSkins

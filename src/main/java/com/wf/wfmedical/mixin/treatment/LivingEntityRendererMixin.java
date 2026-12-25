@@ -1,0 +1,32 @@
+package com.wf.wfmedical.mixin.treatment;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.wf.ahf.client.body.AhfBody;
+import com.wf.wfmedical.treatment.client.TreatmentBody;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+@Mixin(LivingEntityRenderer.class)
+abstract class LivingEntityRendererMixin {
+    @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))
+    private void wfmedical$treatingArms(EntityModel<?> model, PoseStack pose, VertexConsumer vc, int light, int overlay,
+                                        int color, Operation<Void> op, LivingEntity e, float yaw, float pt,
+                                        PoseStack ps, MultiBufferSource buffers, int packedLight) {
+        boolean solved = TreatmentBody.solve(e, model, pose.last().pose(), pt);
+        try {
+            op.call(model, pose, vc, light, overlay, color);
+        } finally {
+            if (solved) {
+                AhfBody.clear();
+            }
+        }
+    }
+}

@@ -3,6 +3,7 @@ package com.wf.wfmedical.body.client;
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.BodyHooks;
 import com.wf.wfmedical.body.DerivedStats;
+import com.wf.wflib.corpse.api.client.OwnSight;
 import com.wf.wflib.ui.api.UiHud;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.bus.api.IEventBus;
@@ -31,6 +32,10 @@ public final class BodyClient {
             }
         });
         NeoForge.EVENT_BUS.register(BodyClientEvents.class);
+        OwnSight.downed(() -> ClientMedicalCache.passedOut() && MedicalDebug.screenEffectsEnabled()
+                ? ClientMedicalCache.deathProgress() : OwnSight.AWAKE);
+        OwnSight.overlay(PainVignetteOverlay.INSTANCE);
+        OwnSight.overlay(GiveUpOverlay.INSTANCE);
         NeoForge.EVENT_BUS.register(DamageOutlineOverlay.class);
         modBus.addListener(RegisterKeyMappingsEvent.class, BodyKeys::register);
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(HealthBarOverlay::registerSignals));
@@ -40,8 +45,6 @@ public final class BodyClient {
             event.registerAboveAll(Ids.of(WFMedical.MOD_ID, "damage_outline"),
                     DamageOutlineOverlay.INSTANCE);
             event.registerAboveAll(PainVignetteOverlay.OVERLAY_ID, PainVignetteOverlay.INSTANCE);
-            event.registerAboveAll(UnconsciousOverlay.OVERLAY_ID, UnconsciousOverlay.INSTANCE);
-            event.registerAbove(UnconsciousOverlay.OVERLAY_ID, GiveUpOverlay.OVERLAY_ID, GiveUpOverlay.INSTANCE);
         });
     }
 }

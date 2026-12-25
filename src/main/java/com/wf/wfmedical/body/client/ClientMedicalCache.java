@@ -93,6 +93,12 @@ public final class ClientMedicalCache {
         return s == null ? HealthState.HEALTHY : s.state();
     }
 
+    /** Dead included: the look holds until own death takes it over. */
+    public static boolean passedOut() {
+        HealthState state = state();
+        return state == HealthState.UNCONSCIOUS || state == HealthState.DEAD;
+    }
+
     public static float painSuppression() {
         MedicalSyncPacket s = snapshot;
         return s == null ? 0.0F : s.painSuppression();

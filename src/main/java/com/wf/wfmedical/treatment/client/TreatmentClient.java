@@ -37,6 +37,7 @@ public final class TreatmentClient {
             for (PlayerSkin.Model skin : event.getSkins()) {
                 if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                     renderer.addLayer(new TourniquetLayer(renderer));
+                    renderer.addLayer(new TreatmentBody(renderer));
                 }
             }
         });

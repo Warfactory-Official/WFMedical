@@ -124,6 +124,5 @@ public final class BodyClientEvents {
         if (player != null) {
             ClientDownedTracker.set(player.getId(), false);
         }
-        UnconsciousOverlay.reset();
     }
 }

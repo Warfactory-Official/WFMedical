@@ -340,7 +340,7 @@ action = "APPLY_TOURNIQUET"
 categories = []
 magnitude = 0.0
 bloodRestoreMl = 0.0
-useDurationTicks = 20
+useDurationTicks = 30
 removesTrauma = false
 
 # Medkit: general-purpose, fully heals (removes) most trauma and restores blood. Deliberately slow to apply

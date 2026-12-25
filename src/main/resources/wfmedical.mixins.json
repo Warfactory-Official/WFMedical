@@ -10,7 +10,9 @@
     "body.CameraMixin",
     "body.EntityDownedLookMixin",
     "body.ItemInHandRendererMixin",
-    "fx.PostChainAccessor"
+    "fx.PostChainAccessor",
+    "treatment.ItemInHandLayerMixin",
+    "treatment.LivingEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

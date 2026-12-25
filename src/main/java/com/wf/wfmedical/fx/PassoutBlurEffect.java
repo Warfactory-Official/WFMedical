@@ -103,8 +103,7 @@ public final class PassoutBlurEffect {
     }
 
     private static boolean shouldBlurVision() {
-        var stats = ClientMedicalCache.stats();
-        return stats.unconscious() || stats.asphyxiating();
+        return ClientMedicalCache.stats().asphyxiating() && !ClientMedicalCache.passedOut();
     }
 
     private static PostChain ensureChain(Minecraft mc) {

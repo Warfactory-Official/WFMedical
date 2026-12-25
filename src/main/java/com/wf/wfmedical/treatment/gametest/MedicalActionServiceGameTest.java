@@ -305,7 +305,7 @@ public class MedicalActionServiceGameTest {
     }
 
     @GameTest(templateNamespace = WFMedical.MOD_ID, template = TEMPLATE)
-    public void aTourniquetIsAppliedImmediatelyRatherThanCast(GameTestHelper helper) {
+    public void aTourniquetGoesOnWhenItsCastEnds(GameTestHelper helper) {
         TestBodies.Victim v = TestBodies.victim(helper);
         MedicalProfile profile = TestBodies.profileOf(helper, v);
         hold(v, TreatmentContent.TOURNIQUET.get());
@@ -314,11 +314,21 @@ public class MedicalActionServiceGameTest {
             helper.fail("the tourniquet was refused");
             return;
         }
+        if (profile.limb(LimbType.RIGHT_LEG).hasTourniquet()) {
+            helper.fail("the tourniquet went on before its cast ended");
+        }
+        complete(helper, v);
         if (!profile.limb(LimbType.RIGHT_LEG).hasTourniquet()) {
             helper.fail("the tourniquet did not go on");
         }
         if (profile.hasActiveTreatment()) {
-            helper.fail("a tourniquet should not leave a cast in flight");
+            helper.fail("the cast never cleared");
+        }
+        if (v.getMainHandItem().getCount() != 1) {
+            helper.fail("not exactly one tourniquet used up, left " + v.getMainHandItem().getCount());
+        }
+        if (MedicalActionService.start(v, idOf(TreatmentContent.TOURNIQUET.get()), LimbType.RIGHT_LEG, -1)) {
+            helper.fail("a second tourniquet went on the same limb");
         }
         helper.succeed();
     }

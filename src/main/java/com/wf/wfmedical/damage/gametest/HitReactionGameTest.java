@@ -39,6 +39,7 @@ public class HitReactionGameTest {
                 Ids.of(WFMedical.MOD_ID, "stagger")), "no slow while staggered");
         helper.runAfterDelay(com.wf.wfmedical.damage.HitClips.staggerTicks(Stagger.Zone.HEAD, 0) + 6, () -> {
             helper.assertTrue(!HitReactions.isStaggered(v), "still staggered");
+            HitReactions.tick(v);
             helper.assertTrue(!v.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(
                     Ids.of(WFMedical.MOD_ID, "stagger")), "slow not removed");
             helper.succeed();

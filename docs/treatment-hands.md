@@ -1,21 +1,6 @@
-# Treatment hands (first person)
+# Treatment animation
 
-`treatment.client.TreatmentHands` (registered by `TreatmentClient`): vanilla hands cancelled, `HandClipView` solves arms onto baked GAMMA fist tracks, prop glbs follow item tracks, camera effector added. Absent => vanilla hands.
-
-| kind | items | GAMMA hands clip | camera |
-|---|---|---|---|
-| `BANDAGE` | bandage, splint, suture_kit, blood_bag, burn_ointment | `bint` | `bandage.anm` |
-| `TOURNIQUET` | tourniquet | `bint1` | `bint_use.anm` |
-| `MEDKIT` | medkit | `aptechka_hands_eat_invtrans` | `aptechka_use.anm` |
-| `INJECTOR` | antirad_shot, combat_stimulant_i | `antirad_hands_eat` | `antirad_use.anm` |
-| `SYRINGE` | morphine_syringe, naloxone_syringe, local_anesthetic | `syringe_hand` | `antirad_use.anm` (as GAMMA morphine) |
-
-- Vanilla hands kept: painkillers, hemostatic (eat animation), foreign items. `TreatmentHandKind.of`.
-- Kind from main-hand item while `ClientMedicalCache.hasActiveTreatment()`; runs for treating others too.
-- Clip time = treatment progress x clip length (clip ends with the treatment); native lengths 3.97-7.03 s vs treatment 1-9 s.
-- 3P body: separate (`MedicalPoses`).
-- Unverified: `tourniquet` = `bint1` (GAMMA ltx names no clip); `hands_orientation` heading sign (bandage 20 deg); ltx `hud_fov` ignored.
-- Data `assets/wfmedical/treatment/<kind>.json` (wflib `HandClip`: right/left fist + quat, prop tracks `item` / `lid`, `cam`).
-- Props `assets/wfmedical/models/treatment/<kind>_<track>.glb`: PLACEHOLDER boxes. Replace by overwriting: centred on the GAMMA bone bbox, rest pose in view axes (x right, y up, z back), sizes `<track>Size` in the json.
-- Regenerate: `tools/treatment/dump_gamma.py` (flatpak Blender) -> `bake_treatment.py <dump> <treatment dir>`. `placeholder_models.py` OVERWRITES models.
-- Baker shared with the cigarette: WF-Ballistics `tools/handclip/handclip.py`.
+- 1P: clips `tools/treatment/clips.py <assets/wfmedical/treatment>`. Kind from the main-hand item, not the packet: treatment started from another slot => wrong / vanilla hands, and 3P draws the main-hand item. TODO item id in `ActiveTreatmentPacket`.
+- 3P: body `tools/treatment/poses.py <AHF stance.glb> <assets/wfmedical/animations>`; hands `TreatmentReach`, no clip.
+- Kneel or stand fixed at treatment start: patient downed / revived meanwhile => body keeps its pose. Patient out of arm's reach => arms straight towards the limb.
+- Models: `tools/treatment/{labels,models}.py`. `tourniquet_worn` life size on the body, others 1.25x in hand.

@@ -2,43 +2,35 @@ package com.wf.wfmedical.treatment.client;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.wf.wfmedical.WFMedical;
+import com.wf.wfmedical.substance.SubstanceContent;
 import com.wf.wfmedical.treatment.TreatmentContent;
+import com.wf.wflib.platform.ids.Ids;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.TreeMap;
-import com.wf.wfmedical.substance.SubstanceContent;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.stream.Stream;
-import com.wf.wflib.platform.ids.Ids;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TreatmentHandKindTest {
 
+    private static Stream<ResourceLocation> items() {
+        return Stream.concat(TreatmentContent.ITEMS.stream(), SubstanceContent.ITEMS.stream()).map(e -> e.getId());
+    }
+
     @Test
-    void everyRegisteredItemMapsOrIsDeliberatelyVanilla() {
-        Map<String, TreatmentHandKind> actual = new TreeMap<>();
-        Stream.concat(TreatmentContent.ITEMS.stream(), SubstanceContent.ITEMS.stream())
-                .forEach(e -> actual.put(e.getId().getPath(), TreatmentHandKind.of(e.getId())));
-        Map<String, TreatmentHandKind> expected = new TreeMap<>(Map.of(
-                "bandage", TreatmentHandKind.BANDAGE, "splint", TreatmentHandKind.BANDAGE,
-                "suture_kit", TreatmentHandKind.BANDAGE, "blood_bag", TreatmentHandKind.BANDAGE,
-                "burn_ointment", TreatmentHandKind.BANDAGE, "tourniquet", TreatmentHandKind.TOURNIQUET,
-                "medkit", TreatmentHandKind.MEDKIT, "antirad_shot", TreatmentHandKind.INJECTOR,
-                "combat_stimulant_i", TreatmentHandKind.INJECTOR, "morphine_syringe", TreatmentHandKind.SYRINGE));
-        expected.put("naloxone_syringe", TreatmentHandKind.SYRINGE);
-        expected.put("local_anesthetic", TreatmentHandKind.SYRINGE);
-        // oral: eat animation stays
-        expected.put("painkillers", null);
-        expected.put("hemostatic", null);
-        assertEquals(expected, actual);
+    void everyRegisteredItemHasAClip() {
+        items().forEach(id -> assertNotNull(TreatmentHandKind.of(id), id.toString()));
     }
 
     @Test
@@ -47,24 +39,50 @@ class TreatmentHandKindTest {
     }
 
     @Test
-    void everyKindShipsItsClipAndPropModels() throws IOException {
-        for (TreatmentHandKind kind : TreatmentHandKind.values()) {
-            String path = "/assets/" + WFMedical.MOD_ID + "/" + kind.clip.getPath();
-            try (InputStream in = TreatmentHandKindTest.class.getResourceAsStream(path)) {
-                assertNotNull(in, path);
-                JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-                int frames = json.get("frames").getAsInt();
-                for (String track : new String[]{"right", "left", "cam"}) {
-                    assertEquals(frames, json.getAsJsonArray(track).size(), kind + " " + track);
-                }
-                for (String track : kind.tracks) {
-                    assertEquals(frames, json.getAsJsonArray(track).size(), kind + " " + track);
-                    String model = "/assets/" + WFMedical.MOD_ID + "/" + kind.model(track).getPath();
-                    try (InputStream glb = TreatmentHandKindTest.class.getResourceAsStream(model)) {
-                        assertNotNull(glb, model);
-                    }
-                }
+    void everyClipTrackPosesANodeOfItsModels() throws IOException {
+        for (ResourceLocation id : items().toList()) {
+            TreatmentHandKind kind = TreatmentHandKind.of(id);
+            Set<String> nodes = nodes(id.getPath());
+            if (kind == TreatmentHandKind.BANDAGE) {
+                nodes.addAll(nodes("bandage_wrap"));
             }
+            for (String track : tracks(kind)) {
+                assertTrue(nodes.contains(track), id + ": no node " + track);
+            }
+        }
+        assertEquals(Set.of(), tracks(TreatmentHandKind.RESUSCITATE));
+    }
+
+    /** Prop tracks; every track checked against the frame count. */
+    private static Set<String> tracks(TreatmentHandKind kind) throws IOException {
+        JsonObject json = JsonParser.parseString(new String(read(kind.clip), StandardCharsets.UTF_8)).getAsJsonObject();
+        int frames = json.get("frames").getAsInt();
+        Set<String> tracks = new HashSet<>();
+        for (String key : json.keySet()) {
+            if (json.get(key).isJsonArray()) {
+                assertEquals(frames, json.getAsJsonArray(key).size(), kind + " " + key);
+                tracks.add(key);
+            }
+        }
+        assertTrue(tracks.removeAll(Set.of("right", "left", "cam")), kind.toString());
+        return tracks;
+    }
+
+    private static Set<String> nodes(String model) throws IOException {
+        ByteBuffer glb = ByteBuffer.wrap(read(TreatmentHandKind.model(model))).order(ByteOrder.LITTLE_ENDIAN);
+        byte[] text = new byte[glb.getInt(12)];
+        glb.get(20, text);
+        Set<String> nodes = new HashSet<>();
+        JsonParser.parseString(new String(text, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("nodes")
+                .forEach(n -> nodes.add(n.getAsJsonObject().get("name").getAsString()));
+        return nodes;
+    }
+
+    private static byte[] read(ResourceLocation id) throws IOException {
+        String path = "/assets/" + id.getNamespace() + "/" + id.getPath();
+        try (InputStream in = TreatmentHandKindTest.class.getResourceAsStream(path)) {
+            assertNotNull(in, path);
+            return in.readAllBytes();
         }
     }
 }
