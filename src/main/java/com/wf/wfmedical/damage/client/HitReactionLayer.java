@@ -3,6 +3,7 @@ package com.wf.wfmedical.damage.client;
 import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.damage.HitClips;
 import com.wf.wfmedical.damage.HitReactionPacket;
+import com.wf.wflib.knockdown.api.Knockdowns;
 import dev.kosmx.playerAnim.api.TransformType;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
@@ -39,7 +40,7 @@ final class HitReactionLayer {
     @SuppressWarnings("unchecked")
     static void play(AbstractClientPlayer player, HitReactionPacket p) {
         if (PlayerAnimationAccess.getPlayerAssociatedData(player).get(LAYER) instanceof ModifierLayer<?> raw) {
-            ((ModifierLayer<IAnimation>) raw).setAnimation(new Reaction(p));
+            ((ModifierLayer<IAnimation>) raw).setAnimation(new Reaction(player, p));
         }
     }
 
@@ -89,6 +90,7 @@ final class HitReactionLayer {
     /** The hit's clips playing on a player model, sampled each frame into one rotation per part. */
     private static final class Reaction implements IAnimation {
         private final java.util.List<Layer> layers = new java.util.ArrayList<>();
+        private final AbstractClientPlayer player;
         private final int total;
         private int tick;
         private float delta;
@@ -96,7 +98,8 @@ final class HitReactionLayer {
         private final float[] offset = new float[3];
         private final Quaternionf swing = new Quaternionf();
 
-        Reaction(HitReactionPacket hit) {
+        Reaction(AbstractClientPlayer player, HitReactionPacket hit) {
+            this.player = player;
             flinch(layers, hit, hit.stagger() ? 0.6F : 1.0F);
             if (hit.stagger()) {
                 layers.add(new Layer(HitClips.get(HitClips.staggerClip(hit.zone(), hit.variant())), 1.0F, HitClips.STAGGER_SPEED));
@@ -178,6 +181,9 @@ final class HitReactionLayer {
 
         @Override
         public Vec3f get3DTransform(String part, TransformType type, float tickDelta, Vec3f value) {
+            if ((part.equals("body") || part.endsWith("Leg")) && Knockdowns.staggering(player)) {
+                return value;
+            }
             if (type == TransformType.POSITION && part.equals("body")) {
                 // PlayerAnimator offsets are in blocks, y up.
                 return new Vec3f(value.getX() + offset[0], value.getY() - offset[1], value.getZ() - offset[2]);

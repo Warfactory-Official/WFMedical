@@ -116,7 +116,7 @@ short time stagger the actor with a clip chosen by body part (`critical_hit_head
   engine's 100:50 weights, hand 60-62, legs 62) at GAMMA's 1.65x speed, 1.2-1.8 s, and lasts exactly that long:
   walking speed cut by `staggerSlow` (legs more), the body shoved away from the shooter, the camera clip of the engine
   for the local player (`head_shot.anm`, `hit_*.anm`), and a soldier's aim kicked off target. A new stagger cannot start
-  for 1 s after the last.
+  for 1 s after the last. While wflib takes recovery steps (`Knockdowns.staggering`): no shove, clip on the upper body only.
 - `/wfmedical reaction <player> <zone> <front> <side>` plays a stagger and `/wfmedical flinch ...` just the flinch, for testing; `/wfmedical balance on` logs each
   reaction (`[balance] ... reaction zone= impact= stagger=`).
 

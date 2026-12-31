@@ -4,6 +4,7 @@ import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.MedicalConfig;
 import com.wf.wfmedical.body.limb.LimbType;
 import com.wf.wflib.armor.api.ArmorOutcome;
+import com.wf.wflib.knockdown.api.Knockdowns;
 import com.wf.wflib.soldier.api.SoldierPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -100,7 +101,7 @@ public final class HitReactions {
             double slow = Math.min(MAX_SLOW, MedicalConfig.staggerSlow() + (zone.isLeg() ? LEG_EXTRA_SLOW : 0.0F));
             speed.addTransientModifier(new AttributeModifier(SLOW_ID, -slow, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
-        if (hasDir && !zone.isLeg()) {
+        if (hasDir && !zone.isLeg() && !Knockdowns.staggering(victim)) {
             // Pushed away from the shooter (the packet direction points at him).
             victim.push(-awayX * SHOVE * strength, 0.0D, -awayZ * SHOVE * strength);
             victim.hurtMarked = true;
