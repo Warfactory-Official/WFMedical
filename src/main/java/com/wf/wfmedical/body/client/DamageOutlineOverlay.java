@@ -38,6 +38,7 @@ public final class DamageOutlineOverlay implements LayeredDraw.Layer {
 
     private static long lastDamageMs = Long.MIN_VALUE;
     private static int prevHurtTime;
+    private static float prevHealth;
 
     private DamageOutlineOverlay() {
     }
@@ -48,13 +49,16 @@ public final class DamageOutlineOverlay implements LayeredDraw.Layer {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             prevHurtTime = 0;
+            prevHealth = 0.0F;
             return;
         }
         int hurtTime = player.hurtTime;
-        if (hurtTime > prevHurtTime) {
+        float health = player.getHealth();
+        if (hurtTime > prevHurtTime || health < prevHealth) {
             lastDamageMs = Util.getMillis();
         }
         prevHurtTime = hurtTime;
+        prevHealth = health;
     }
 
 

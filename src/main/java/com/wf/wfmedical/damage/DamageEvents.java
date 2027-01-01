@@ -39,6 +39,8 @@ public final class DamageEvents {
     private static final float BLOCKED_RESIDUAL_MAX = 1.0F;
     private static final float OVERFLOW_BLEED_FACTOR = 0.8F;
     private static final float OVERFLOW_BLEED_MAX = 1.0F;
+    /** > void damage interval (10). */
+    private static final int BYPASS_HOLD_TICKS = 40;
 
     private DamageEvents() {
     }
@@ -84,16 +86,17 @@ public final class DamageEvents {
             return false;
         }
 
-        DamageSource src = event.getSource();
-        if (src != null && src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            return false;
-        }
-
         IMedicalData data = MedicalAttachments.get(player);
         if (data == null) {
             return false;
         }
         MedicalProfile profile = data.getProfile();
+
+        DamageSource src = event.getSource();
+        if (src != null && src.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            profile.setBypassHurtUntil(player.level().getGameTime() + BYPASS_HOLD_TICKS);
+            return false;
+        }
 
         float amount = event.getAmount();
         if (amount <= 0.0F) {

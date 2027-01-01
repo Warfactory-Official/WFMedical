@@ -68,7 +68,7 @@ public final class MedicalEffects {
             target = attrTarget;
         }
         float current = player.getHealth();
-        float clamped = allowRaise ? target : Math.min(current, target);
+        float clamped = allowRaise && !MedicalEngine.bypassHurt(player) ? target : Math.min(current, target);
         if (state == HealthState.UNCONSCIOUS && current > 0.0F && clamped < 1.0F) {
             clamped = 1.0F;
         }

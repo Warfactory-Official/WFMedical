@@ -10,6 +10,7 @@
     "body.CameraMixin",
     "body.EntityDownedLookMixin",
     "body.ItemInHandRendererMixin",
+    "body.LocalPlayerMixin",
     "fx.PostChainAccessor",
     "treatment.ItemInHandLayerMixin",
     "treatment.LivingEntityRendererMixin"

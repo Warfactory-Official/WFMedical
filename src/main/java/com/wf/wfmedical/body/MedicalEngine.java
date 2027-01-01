@@ -695,6 +695,11 @@ public final class MedicalEngine {
         reconcileDownedBroadcast(player, profile);
     }
 
+    static boolean bypassHurt(ServerPlayer player) {
+        IMedicalData data = MedicalAttachments.get(player);
+        return data != null && player.level().getGameTime() < data.getProfile().getBypassHurtUntil();
+    }
+
     public static void onPlayerLeave(ServerPlayer player) {
         MedicalEffects.clear(player);
         IMedicalData data = MedicalAttachments.get(player);

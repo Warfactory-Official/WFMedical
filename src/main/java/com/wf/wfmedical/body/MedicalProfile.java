@@ -70,6 +70,7 @@ public final class MedicalProfile {
     private transient float deathProgress;
     /** Energy that got through armour into this casualty since they went down; not saved. */
     private transient float downedHitEnergy;
+    private transient long bypassHurtUntil;
 
     private transient HealthState forcedState;
 
@@ -402,6 +403,15 @@ public final class MedicalProfile {
 
     public float getDeathProgress() {
         return deathProgress;
+    }
+
+    /** Game time until which damage outside the wound model (void, {@code /damage}) keeps health from being raised over it. */
+    public long getBypassHurtUntil() {
+        return bypassHurtUntil;
+    }
+
+    public void setBypassHurtUntil(long tick) {
+        this.bypassHurtUntil = tick;
     }
 
     public float getDownedHitEnergy() {

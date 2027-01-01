@@ -2,6 +2,7 @@ package com.wf.wfmedical.damage.gametest;
 
 import com.wf.ahf.part.HitboxPart;
 import com.wf.wfmedical.WFMedical;
+import com.wf.wfmedical.body.MedicalEngine;
 import com.wf.wfmedical.body.gametest.TestBodies;
 import com.wf.wfmedical.damage.HitReactions;
 import com.wf.wfmedical.damage.Stagger;
@@ -51,6 +52,25 @@ public class HitReactionGameTest {
         TestBodies.Victim v = TestBodies.victim(helper);
         v.hurt(shot(helper, v, HitboxPart.RIGHT_ARM), RIFLE);
         helper.assertTrue(!HitReactions.isStaggered(v), "one arm hit staggered");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = WFMedical.MOD_ID, template = "empty")
+    public static void theVoidKillsAWoundedPlayer(GameTestHelper helper) {
+        TestBodies.Victim v = TestBodies.victim(helper);
+        Vec3 feet = v.position();
+        v.hurt(WfLibRounds.strike(helper.getLevel(), "SMALL_ARMS", feet.add(0.0, 1.0, 2.0), feet.add(0.0, 1.0, -2.0),
+                List.of(HitboxPart.RIGHT_ARM)), 5.0F);
+        helper.assertTrue(v.isAlive(), "died of the arm wound");
+        int hits = (int) Math.ceil(v.getHealth() / 4.0F);
+        for (int i = 0; i < hits && v.isAlive(); i++) {
+            v.invulnerableTime = 0;
+            v.hurt(v.damageSources().fellOutOfWorld(), 4.0F);
+            if (v.isAlive()) {
+                MedicalEngine.resync(v, true);
+            }
+        }
+        helper.assertTrue(!v.isAlive(), "health back at " + v.getHealth() + " after " + hits + " void hits");
         helper.succeed();
     }
 }
