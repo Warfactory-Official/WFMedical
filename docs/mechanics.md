@@ -88,10 +88,10 @@ For the reference rifle round (~10.7 energy through, unarmoured):
 
 | | head | torso | arm / leg |
 |---|---|---|---|
-| hits to down | 2 | 3 | limb disabled in 2 |
-| hits to die | 3 | 5 | |
+| hits to down | 1 | 2 | limb disabled in 2 |
+| hits to die | 1 | 3 | |
 
-Centre-mass fire downs in ~5 rounds and kills in ~7. A plate carrier turns a rifle round into spall plus blunt trauma (~6 torso hits to down); an AP round through plate takes ~4. Wound size is `woundSeverityScale` x zone multiplier x energy; the severity ceiling is raised so hits keep adding. **Resolve:** a hit that would kill a casualty at or above `resolveHealthFraction` of full health downs them instead, so the *next* hit is the lethal one. A downed casualty is helpless, not immune: only hits an attacker landed count, the energy that gets through armour accumulates (a head hit triple), and past `downedFinishEnergy` the next hit kills. The bleed-out itself is slow (`bleedingRateMultiplier`, ~4 minutes from a torso downing) so a medic has a window if nobody keeps shooting.
+A pierced plate turns a rifle round into spall plus blunt trauma (~3 torso hits to down); an AP round through plate takes ~2. Wound size is `woundSeverityScale` x zone multiplier x energy; the severity ceiling is raised so hits keep adding. **Resolve** (off: `resolveHealthFraction` 0): a hit that would kill a casualty at or above `resolveHealthFraction` of full health downs them instead, so the *next* hit is the lethal one. A downed casualty is helpless, not immune: only hits an attacker landed count, the energy that gets through armour accumulates (a head hit triple), and past `downedFinishEnergy` the next hit kills. Bleed-out from a torso downing: ~90 s (`bleedingRateMultiplier`).
 
 ## Hit reactions
 

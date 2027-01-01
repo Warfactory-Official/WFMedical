@@ -1,0 +1,18 @@
+{
+  "values": [
+    "wfmedical:bandage",
+    "wfmedical:splint",
+    "wfmedical:suture_kit",
+    "wfmedical:blood_bag",
+    "wfmedical:painkillers",
+    "wfmedical:local_anesthetic",
+    "wfmedical:tourniquet",
+    "wfmedical:medkit",
+    "wfmedical:burn_ointment",
+    "wfmedical:antirad_shot",
+    "wfmedical:morphine_syringe",
+    "wfmedical:naloxone_syringe",
+    "wfmedical:hemostatic",
+    "wfmedical:combat_stimulant_i"
+  ]
+}
