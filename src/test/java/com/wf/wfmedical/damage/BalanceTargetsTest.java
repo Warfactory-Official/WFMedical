@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Combat balance, as numbers. A "round" here is what the live telemetry showed a soldier's rifle delivering
  * (~10.7 energy unarmoured, ~0.9 through a plate carrier, ~5 for an AP round through plate). The targets are the
- * design intent: head shots kill, a handful of torso hits down, limbs are wrecked by one or two, plate buys
- * shots rather than immunity, and a downed casualty is helpless, not immune.
+ * design intent: a head shot kills, two torso hits down, limbs are wrecked by one or two, a pierced plate buys a
+ * shot or two rather than immunity, and a downed casualty is helpless, not immune.
  */
 class BalanceTargetsTest {
 
@@ -223,19 +223,18 @@ class BalanceTargetsTest {
         return sum / 60;
     }
 
-    /** GAMMA-like: ~2 hits wreck a head or a limb, ~4 a torso, ~6 to finish a downed torso. */
     @Test
-    void headDownsFastAndTheNextHitFinishesIt() {
-        assertTrue(mean(ZONES[0], ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, false) <= 2.0, "a head hit or two downs");
-        assertTrue(mean(ZONES[0], ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, true) <= 3.0, "and one more finishes");
+    void aBareHeadHitKills() {
+        double dead = mean(ZONES[0], ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, true);
+        assertTrue(dead == 1.0, "head hits to dead, was " + dead);
     }
 
     @Test
-    void torsoTakesAFewHitsAndADownedCasualtyIsNotImmune() {
+    void twoTorsoHitsDownAndADownedCasualtyIsNotImmune() {
         double down = mean(ZONES[1], ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, false);
         double dead = mean(ZONES[1], ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, true);
-        assertTrue(down >= 2.5 && down <= 5.0, "torso downs in 3-5 hits, was " + down);
-        assertTrue(dead > down && dead <= down + 3.0, "a few more rounds into the downed torso kill, was " + dead);
+        assertTrue(down > 1.0 && down <= 2.5, "torso downs in 2 hits, was " + down);
+        assertTrue(dead > down && dead <= down + 2.0, "another round or two into the downed torso kill, was " + dead);
     }
 
     @Test
@@ -258,14 +257,14 @@ class BalanceTargetsTest {
         double plate = mean(ZONES[1], ArmorOutcome.REDUCED, PLATE_THROUGH, PLATE_ABSORBED, false);
         double ap = mean(ZONES[1], ArmorOutcome.REDUCED, AP_THROUGH, AP_ABSORBED, false);
         double bare = mean(ZONES[1], ArmorOutcome.THROUGH, RIFLE, RIFLE_ABSORBED, false);
-        assertTrue(plate >= 6 && plate <= 14, "plate vs rifle torso: " + plate);
-        assertTrue(ap >= 3.5 && ap <= 6.5, "AP vs plate torso: " + ap);
-        assertTrue(plate > ap && ap > bare, "bare < AP-through-plate < rifle-on-plate");
+        assertTrue(plate >= 2.5 && plate <= 5, "plate vs rifle torso: " + plate);
+        assertTrue(ap >= 1.5 && ap <= 3, "AP vs plate torso: " + ap);
+        assertTrue(plate > ap && ap >= bare, "bare < AP-through-plate < rifle-on-plate");
     }
 
     @Test
-    void bleedOutIsSlowEnoughToBeRevivedFrom() {
+    void bleedOutLeavesAMedicAMinuteAndAHalf() {
         double s = bleedoutSeconds(ZONES[1], 0);
-        assertTrue(s >= 150 && s <= 420, "torso bleed-out after downing took " + s + "s");
+        assertTrue(s >= 70 && s <= 120, "torso bleed-out after downing took " + s + "s");
     }
 }

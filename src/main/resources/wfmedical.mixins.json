@@ -4,11 +4,15 @@
   "compatibilityLevel": "${mixin_compat_level}",
   "minVersion": "0.8.5",
   "mixins": [
-    "body.LivingEntityMixin"
+    "body.LivingEntityMixin",
+    "body.PlayerMixin"
   ],
   "client": [
     "body.CameraMixin",
     "body.EntityDownedLookMixin",
+    "body.GameRendererMixin",
+    "body.HurtTintMixin",
+    "body.JadeHealthMixin",
     "body.ItemInHandRendererMixin",
     "body.LocalPlayerMixin",
     "fx.PostChainAccessor",
