@@ -1,0 +1,107 @@
+{
+  "title": "First aid",
+  "size": [7, 4, 6],
+  "floor": ["minecraft:white_concrete", "minecraft:light_gray_concrete"],
+  "camera": {"yaw": 25, "pitch": 12, "zoom": 2.2, "focus": [3.5, 0.95, 2.6]},
+  "steps": [
+    {
+      "title": "Find the wound",
+      "actions": [
+        {"do": "entity", "id": "p", "type": "minecraft:player", "at": [3.5, 0, 2.5], "yaw": -10},
+        {"do": "wait"},
+        {"do": "text", "text": "You have six body parts: head, torso, two arms, two legs. Each is hurt on its own.", "at": [3.5, 1.25, 2.7]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.wfmedical.open_sheet", "text": "Open your medical sheet. Look at a teammate to open theirs.", "at": [3.5, 1.25, 2.7]},
+        {"do": "wait"},
+        {"do": "text", "text": "Use an item to treat yourself, or aim it at a teammate within 3 blocks. If several parts can take it, you choose."}
+      ]
+    },
+    {
+      "title": "Stop the bleeding",
+      "actions": [
+        {"do": "outline", "at": [3, 1, 2], "color": "#F05040", "ticks": 50},
+        {"do": "text", "text": "Bleeding kills first. Treat it before anything else."},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:tourniquet", "text": "Arm or leg: the fastest stop. It holds back almost all bleeding, but slows the leg or shakes your aim.", "at": [3.62, 0.4, 2.65]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:bandage", "text": "A bandage stops cuts and bullet wounds. The wound stays open.", "at": [3.5, 1.25, 2.7]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:suture_kit", "text": "Stitches close the wound so it can heal. Then take the tourniquet off.", "at": [3.5, 1.25, 2.7]}
+      ]
+    },
+    {
+      "title": "Internal bleeding",
+      "actions": [
+        {"do": "text", "text": "Hard hits can bleed inside. Bandages do not reach it.", "at": [3.5, 1.25, 2.7]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:suture_kit", "text": "A suture kit stops it. So does a medkit.", "at": [3.5, 1.25, 2.7]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:hemostatic", "text": "No kit at hand? This slows all bleeding by more than half for 2 minutes.", "at": [3.5, 1.25, 2.7]}
+      ]
+    },
+    {
+      "title": "Blood",
+      "actions": [
+        {"do": "text", "text": "You have 5 litres. Losing a quarter slows you down, 30% can knock you out, 40% kills.", "at": [3.5, 1.25, 2.7]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:blood_bag", "text": "One bag gives back 1 litre. Stop the bleeding first, or it runs out again.", "at": [3.9, 0.85, 2.8]}
+      ]
+    },
+    {
+      "title": "Broken bones",
+      "actions": [
+        {"do": "text", "text": "Broken leg: no sprint, no jump, slow walk.", "at": [3.62, 0.4, 2.65]},
+        {"do": "wait"},
+        {"do": "text", "text": "Broken arm: your aim sways.", "at": [3.9, 0.85, 2.8]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:splint", "text": "A splint halves the pain and lets the bone heal.", "at": [3.62, 0.4, 2.65]}
+      ]
+    },
+    {
+      "title": "Pain",
+      "actions": [
+        {"do": "text", "text": "Too much pain can knock you out. Painkillers hide it, they do not heal.", "at": [3.5, 1.5, 2.75]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:painkillers", "text": "Painkillers work on the whole body. Local anesthetic numbs one part.", "at": [3.5, 1.5, 2.75]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:morphine_syringe", "text": "Morphine removes all pain and lets you walk on a broken leg for about 5 minutes. Wait 3 minutes before a second dose, or you overdose.", "at": [3.9, 0.85, 2.8]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:naloxone_syringe", "text": "Naloxone reverses an overdose.", "at": [3.9, 0.85, 2.8]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:combat_stimulant_i", "text": "The stimulant gives 3 minutes of speed without pain, then you black out. Never mix it with morphine.", "at": [3.9, 0.85, 2.8]}
+      ]
+    },
+    {
+      "title": "Downed teammate",
+      "actions": [
+        {"do": "remove", "id": "p"},
+        {"do": "entity", "id": "down", "type": "minecraft:player", "at": [3.5, 0, 3.4], "yaw": 90, "nbt": "{SleepingX:3,SleepingY:0,SleepingZ:3}"},
+        {"do": "camera", "yaw": 15, "pitch": 32, "zoom": 2.3, "focus": [2.8, 0.3, 3.4]},
+        {"do": "wait"},
+        {"do": "text", "text": "A downed teammate cannot wake up without help, and more hits still kill.", "at": [2.6, 0.35, 3.4]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:bandage", "text": "1. Stop all bleeding.", "at": [2.6, 0.35, 3.4]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:blood_bag", "text": "2. Give blood.", "at": [2.6, 0.35, 3.4]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.wfmedical.open_sheet", "text": "3. Choose Resuscitate on their sheet. It takes 4 seconds and no item.", "at": [2.6, 0.35, 3.4]},
+        {"do": "wait"},
+        {"do": "text", "text": "The chance is 70% at best. Open bleeding takes it to zero. Close head and torso wounds first. If it fails, try again."}
+      ]
+    },
+    {
+      "title": "Other injuries",
+      "actions": [
+        {"do": "remove", "id": "down"},
+        {"do": "entity", "id": "p2", "type": "minecraft:player", "at": [3.5, 0, 2.5], "yaw": -10},
+        {"do": "camera", "yaw": 25, "pitch": 12, "zoom": 2.2, "focus": [3.5, 0.95, 2.6]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:burn_ointment", "text": "Fire and chemical burns.", "at": [3.9, 0.85, 2.8]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:antirad_shot", "text": "Radiation burns. They never heal by themselves.", "at": [3.9, 0.85, 2.8]},
+        {"do": "wait"},
+        {"do": "input", "key": "key.use", "item": "wfmedical:medkit", "text": "The medkit heals most injuries, but takes 9 seconds. Use it in cover.", "at": [3.5, 1.25, 2.7]}
+      ]
+    }
+  ]
+}
