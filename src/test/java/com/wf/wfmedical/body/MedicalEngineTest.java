@@ -421,4 +421,16 @@ class MedicalEngineTest {
             assertEquals(0.5F, open.getSeverity(), EPS);
         }
     }
+
+    @Test
+    void aStimulantEndsInABlackoutUnlessReversed() {
+        profile.setDrugLoad(0.8F);
+        MedicalEngine.stimulantCrash(profile, 100L);
+        assertTrue(profile.getBlackoutGraceUntil() > 100L);
+        assertTrue(profile.getDrugLoad() < 0.8F);
+
+        MedicalProfile reversed = new MedicalProfile(5000.0D);
+        MedicalEngine.stimulantCrash(reversed, 100L);
+        assertEquals(0L, reversed.getBlackoutGraceUntil());
+    }
 }

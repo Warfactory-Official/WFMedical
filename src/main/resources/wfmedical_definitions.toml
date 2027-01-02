@@ -181,10 +181,10 @@ healSpeedPerTick = 0.0
 canReopen = false
 permanent = true
 movementModifier = 1.0
-healthReductionPerSeverity = 5.0
+healthReductionPerSeverity = 2.0
 maxSeverity = 1.0
 mergeable = true
-treatmentActions = ["BOOST_CLOTTING=REDUCE:0.3", "HEAL_TRAUMA"]
+treatmentActions = ["BOOST_CLOTTING=REDUCE:0.3", "SUTURE_WOUND=SUTURE", "HEAL_TRAUMA"]
 
 # Puncture: deep wound, bleeds, can reopen. A bandage fully stops the bleed; a suture kit closes it and it
 # then mends on its own over roughly a minute.
@@ -267,7 +267,7 @@ action = "REDUCE_BLEEDING"
 categories = ["LACERATION", "PUNCTURE", "CRUSH_INJURY"]
 magnitude = 0.5
 bloodRestoreMl = 0.0
-useDurationTicks = 40
+useDurationTicks = 60
 removesTrauma = false
 
 # Splint: stabilises a fracture so it can heal.
@@ -322,8 +322,7 @@ bloodRestoreMl = 0.0
 useDurationTicks = 50
 removesTrauma = false
 
-# Hemostatic agent: boosts natural blood clotting for a while (clottingAgentDurationTicks). Raises BOTH the
-# wound severity that can self-clot WITHOUT a bandage and the speed it clots. magnitude = clotting strength (0..1).
+# Hemostatic agent: total bleeding x (1 - magnitude) for clottingAgentDurationTicks; small wounds also self-clot.
 [[treatment]]
 item = "wfmedical:hemostatic"
 action = "BOOST_CLOTTING"
@@ -384,8 +383,8 @@ removesTrauma = true
 [[substance]]
 id = "morphine"
 item = "wfmedical:morphine_syringe"
-painSuppression = 0.95
-doseLoad = 0.5
+painSuppression = 1.0
+doseLoad = 0.55
 overdoseThreshold = 1.0
 unconsciousTicks = 200
 lethalThreshold = 1.6
@@ -409,23 +408,20 @@ reversalAmount = 3.0
 useDurationTicks = 30
 bloodRestoreMl = 0.0
 
-# Combat Stimulant I: heavily risky, high-dose stimulant. For effectTicks (3 min) it grants near-total
-# anesthesia (stimulantStrength), a big speed boost + cleared jump penalty, and UNNATURAL clotting
-# (clottingBoost = 1.0). The high doseLoad leaves a drug load whose come-down OUTLASTS the effect window,
-# and a second dose stacks past the overdose/lethal line – the risk. Not an opioid, but drug load is still
-# reversible with naloxone.
+# Combat Stimulant I: speed + pain immunity for effectTicks, then the masked overdose knocks the user out
+# (naloxone before the end avoids it). Any second dose or opioid on top overdoses at once.
 [[substance]]
 id = "combat_stimulant_i"
 item = "wfmedical:combat_stimulant_i"
 painSuppression = 0.0
-doseLoad = 1.4
-overdoseThreshold = 1.6
+doseLoad = 0.9
+overdoseThreshold = 1.0
 unconsciousTicks = 200
-lethalThreshold = 2.6
+lethalThreshold = 1.6
 antidote = false
 reversalAmount = 0.0
 useDurationTicks = 40
 bloodRestoreMl = 0.0
-clottingBoost = 1.0
+clottingBoost = 0.0
 stimulantStrength = 0.97
 effectTicks = 3600

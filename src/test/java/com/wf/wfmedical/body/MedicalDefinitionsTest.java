@@ -108,6 +108,20 @@ class MedicalDefinitionsTest {
         }
 
         @Test
+        void theShippedSubstancesAndWoundsEqualTheCodeDefaults(@TempDir Path dir) {
+            load(dir);
+            assertEquals(Fixtures.substances(), substances);
+            for (TraumaType code : Fixtures.registry().all()) {
+                TraumaType file = registry.getOrThrow(code.getId());
+                assertEquals(code.getResponses(), file.getResponses(), code.getId());
+                assertEquals(code.getHealthReductionPerSeverity(), file.getHealthReductionPerSeverity(), code.getId());
+                assertEquals(code.getBleedingPerSeverity(), file.getBleedingPerSeverity(), code.getId());
+                assertEquals(code.getPainPerSeverity(), file.getPainPerSeverity(), code.getId());
+                assertEquals(code.getHealSpeedPerTick(), file.getHealSpeedPerTick(), code.getId());
+            }
+        }
+
+        @Test
         void anEditedTreatmentValueLandsInTheActiveTreatmentMap(@TempDir Path dir) throws IOException {
             loadToml(dir, """
                     [[treatment]]

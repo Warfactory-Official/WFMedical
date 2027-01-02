@@ -5,6 +5,9 @@ import com.wf.wfmedical.body.limb.LimbType;
 
 public final class Physiology {
 
+    /** Painkillers stay at or below it; only opioids reach past. */
+    static final float FRACTURE_MASKING_ANALGESIA = 0.5F;
+
     private Physiology() {
     }
 
@@ -220,8 +223,9 @@ public final class Physiology {
         float bloodMove = bloodMovementMultiplier(bloodLossFraction, cfg);
         boolean severeBloodLoss = bloodLossFraction >= cfg.bloodMovementPenaltyLossFraction();
 
+        boolean legFractureFelt = legFracture && p.getPainSuppression() <= FRACTURE_MASKING_ANALGESIA;
         float movement = movementFromLimbs;
-        for (int i = 0; i < fracturedLegs; i++) {
+        for (int i = 0; legFractureFelt && i < fracturedLegs; i++) {
             movement *= cfg.legFractureSpeedMultiplier();
         }
         for (int i = 0; i < legTourniquets; i++) {
@@ -251,10 +255,10 @@ public final class Physiology {
             }
         }
 
-        boolean sprintBlocked = legFracture || severeBloodLoss || incapacitated || asphyxiating || bothLegsDisabled;
+        boolean sprintBlocked = legFractureFelt || severeBloodLoss || incapacitated || asphyxiating || bothLegsDisabled;
 
         float jumpMultiplier;
-        if (legFracture || incapacitated || asphyxiating || bothLegsDisabled) {
+        if (legFractureFelt || incapacitated || asphyxiating || bothLegsDisabled) {
             jumpMultiplier = 0.0F;
         } else {
             jumpMultiplier = movementFromLimbs * bloodMove;
@@ -272,7 +276,8 @@ public final class Physiology {
                 effectiveMaxHealth,
                 healthModifier,
                 effectiveCurrentHealth,
-                bleeding * cfg.bleedingRateMultiplier() * bleedScale * (1.0F + p.getThinning()),
+                bleeding * cfg.bleedingRateMultiplier() * bleedScale * (1.0F + p.getThinning())
+                        * (1.0F - p.getClottingBoost()),
                 totalPain,
                 systemicPain,
                 movement,

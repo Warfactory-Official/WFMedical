@@ -28,7 +28,7 @@ public final class Substances {
         return new Substance(
                 "morphine", MORPHINE.toString(),
                 1.0F,
-                0.5F,
+                0.55F,
                 1.0F,
                 200,
                 1.6F,
@@ -62,15 +62,15 @@ public final class Substances {
         return new Substance(
                 "combat_stimulant_i", COMBAT_STIMULANT.toString(),
                 0.0F,
-                1.4F,
-                1.6F,
+                0.9F,
+                1.0F,
                 200,
-                2.6F,
+                1.6F,
                 false,
                 0.0F,
                 40,
                 0.0D,
-                1.0F,
+                0.0F,
                 0.97F,
                 3600);
     }

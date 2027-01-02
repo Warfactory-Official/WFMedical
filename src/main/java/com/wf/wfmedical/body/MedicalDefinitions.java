@@ -216,7 +216,7 @@ public final class MedicalDefinitions {
         registry.register(TraumaType.builder("internal_bleeding", TraumaCategory.INTERNAL_BLEEDING)
                 .major(true).severityContribution(0.9F).painPerSeverity(0.4F).bleedingPerSeverity(2.0F)
                 .healSpeedPerTick(0.0F).canReopen(false).permanent(true).movementModifier(1.0F)
-                .healthReductionPerSeverity(5.0F).maxSeverity(1.0F).mergeable(true)
+                .healthReductionPerSeverity(2.0F).maxSeverity(1.0F).mergeable(true)
                 // Bandages do nothing to internal bleeding: a hemostatic only slows it, and only a suture kit
                 // stops it outright. The wound itself is permanent and still needs a medkit to clear.
                 .response(new TraumaResponse(TreatmentAction.BOOST_CLOTTING, TraumaResponse.Effect.REDUCE_BLEED, 0.3F))

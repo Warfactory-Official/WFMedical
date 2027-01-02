@@ -444,4 +444,26 @@ public class MedicalActionServiceGameTest {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = WFMedical.MOD_ID, template = TEMPLATE)
+    public void resuscitationNeverClaimsToWakeSomeoneWithADestroyedTorso(GameTestHelper helper) {
+        TestBodies.Victim patient = TestBodies.spawn(helper, TestBodies.victim(helper));
+        TestBodies.Victim medic = TestBodies.spawn(helper, TestBodies.attacker(helper, patient, 1.0D));
+        MedicalProfile p = TestBodies.profileOf(helper, patient);
+        for (int i = 0; i < 6; i++) {
+            Trauma t = wound(helper, patient, LimbType.TORSO, "laceration_large", 1.0F);
+            t.setBleedFactor(0.0F);
+        }
+        p.markDirty();
+        p.setUnconsciousLatched(true);
+        p.recompute(MedicalConfig.toPhysiologyParams());
+        helper.assertTrue(p.cached().unconscious(), "setup: not down");
+        for (int i = 0; i < 20; i++) {
+            MedicalActionService.startResuscitation(medic, patient.getId());
+            complete(helper, medic);
+            helper.assertTrue(p.cached().unconscious() && p.isUnconsciousLatched() && !p.isReviveGraceActive(),
+                    "attempt " + i + " left the patient half awake");
+        }
+        helper.succeed();
+    }
 }

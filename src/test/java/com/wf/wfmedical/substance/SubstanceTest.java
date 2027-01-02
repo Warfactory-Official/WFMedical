@@ -1,5 +1,8 @@
 package com.wf.wfmedical.substance;
 
+import com.wf.wfmedical.body.MedicalConfig;
+import com.wf.wfmedical.support.TestConfig;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,6 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SubstanceTest {
+
+    @BeforeAll
+    static void config() {
+        TestConfig.load();
+    }
 
     private static Substance of(float painSuppression, float doseLoad, int unconsciousTicks,
                                 int useDurationTicks, float clotting, float stimulant, int effectTicks) {
@@ -62,7 +70,12 @@ class SubstanceTest {
         Substance stim = Substances.defaultCombatStimulant();
         assertTrue(stim.stimulantStrength() > 0.0F);
         assertTrue(stim.effectTicks() > 0, "a timed buff needs a duration");
-        assertTrue(stim.clottingBoost() > 0.0F);
+        assertEquals(0.0F, stim.clottingBoost(), "a stimulant must not double as a medkit");
+        assertTrue(stim.doseLoad() < stim.overdoseThreshold());
+        assertTrue(stim.doseLoad() + morphine.doseLoad() > morphine.overdoseThreshold());
+        assertTrue(2.0F * stim.doseLoad() > MedicalConfig.overdoseLethalThreshold());
+        float minuteLater = morphine.doseLoad() - (float) MedicalConfig.drugDecayPerTick() * 1200.0F;
+        assertTrue(minuteLater + morphine.doseLoad() >= morphine.overdoseThreshold());
     }
 
     @Test

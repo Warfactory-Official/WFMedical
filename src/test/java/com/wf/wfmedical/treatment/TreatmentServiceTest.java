@@ -125,6 +125,19 @@ class TreatmentServiceTest {
     class SutureAndSplint {
 
         @Test
+        void eachSutureGoesToAWoundThatStillNeedsOne() {
+            Trauma big = wound(LimbType.TORSO, "puncture", 0.9F);
+            Trauma small = wound(LimbType.TORSO, "laceration_large", 0.6F);
+            assertTrue(apply(item("wfmedical:bandage"), LimbType.TORSO));
+            assertTrue(apply(item("wfmedical:bandage"), LimbType.TORSO));
+            assertTrue(apply(item("wfmedical:suture_kit"), LimbType.TORSO));
+            assertTrue(apply(item("wfmedical:suture_kit"), LimbType.TORSO));
+            assertTrue(big.isClosed() && small.isClosed());
+            assertFalse(apply(item("wfmedical:suture_kit"), LimbType.TORSO));
+            assertFalse(TreatmentService.canTreatLimb(profile, item("wfmedical:suture_kit"), LimbType.TORSO));
+        }
+
+        @Test
         void aSutureClosesTheWoundStopsTheBleedAndMarksItTreated() {
             Trauma cut = wound(LimbType.TORSO, "laceration_large", 0.8F);
             assertTrue(apply(item("wfmedical:suture_kit"), LimbType.TORSO));

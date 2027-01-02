@@ -133,7 +133,7 @@ public record PhysiologyParams(
                 0.55F,      // healthShareTorso
                 0.25F,      // healthShareArm
                 0.25F,      // healthShareLeg
-                0.20F,      // tourniquetBleedMultiplier
+                0.05F,      // tourniquetBleedMultiplier
                 0.85F,      // tourniquetLegSpeedMultiplier
                 0.95F,      // tourniquetArmSpeedMultiplier
                 false,      // headDepletionInstakill

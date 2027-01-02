@@ -48,7 +48,7 @@ Controls default major/minor status and is used to filter which items can treat 
 | `laceration_large` | LACERATION | yes | 1.2 | 0.6 | 4.0 | no |
 | `fracture` | FRACTURE | yes | 0.0 | 0.5 | 3.0 | no |
 | `burn` | BURN | yes | 0.1 | 0.55 | 3.0 | no |
-| `internal_bleeding` | INTERNAL_BLEEDING | yes | 2.0 | 0.4 | 5.0 | yes |¹
+| `internal_bleeding` | INTERNAL_BLEEDING | yes | 2.0 | 0.4 | 2.0 | yes |¹
 | `puncture` | PUNCTURE | yes | 0.9 | 0.5 | 3.5 | no |
 | `crush_injury` | CRUSH_INJURY | yes | 0.3 | 0.6 | 4.0 | no |
 | `radiation_burn` | RADIATION_BURN | yes | 0.0 | 0.45 | 4.0 | yes |
@@ -273,11 +273,9 @@ An untreated bleeding wound whose `severity <= bleedingSelfHealThreshold` (defau
 
 ### Clotting boost
 
-`BOOST_CLOTTING` items (e.g. hemostatic agent) grant a timed `clottingBoost` (0..1) for `clottingAgentDurationTicks` (default 2400 = 2 min). This raises:
+`BOOST_CLOTTING` items (e.g. hemostatic agent) grant a timed `clottingBoost` (0..1) for `clottingAgentDurationTicks` (default 2400 = 2 min). Total bleeding `x (1 - clottingBoost)`. Also raises:
 - Self-clot threshold: `threshold + clottingBoost * clottingBoostThresholdBonus` (default: up to 1.0 at full boost – even severe bleeds close)
 - Self-clot rate: `rate * (1 + clottingBoost * clottingBoostRateMultiplier)` (default: up to 11× normal speed)
-
-Combat Stimulant I also applies `clottingBoost = 1.0` for `effectTicks`.
 
 ### Thinning
 
@@ -397,7 +395,7 @@ When `drugLoad >= overdoseLethalThreshold` (and `overdoseLethalEnabled = true`):
 - Health drains at `overdoseLethalDrainPerTick` (default 0.05 HP/tick) while unconscious.
 - When health would cross the 1-HP UNCONSCIOUS pin floor → `enactEngineDeath` fires (state = `DEAD`, health = 0). This makes an untreated severe overdose genuinely fatal.
 
-The beneficial window (stimulant speed, clotting, analgesia) ends at `stimulantEndTick`, but `drugLoad` continues decaying much more slowly – the "crash" / come-down risk window.
+The beneficial window (stimulant speed, analgesia) ends at `stimulantEndTick`, but `drugLoad` continues decaying much more slowly – the "crash" / come-down risk window.
 
 ### Naloxone (antidote)
 
@@ -407,9 +405,9 @@ On injection: `drugLoad -= reversalAmount` (default 3.0 – enough to drop from 
 
 | id | doseLoad | overdoseThreshold | lethalThreshold | painSuppression | Notes |
 |---|---|---|---|---|---|
-| `morphine` | 0.5 | 1.0 | 1.6 | 0.95 | 2 doses → overdose; ≥3.2 load → lethal |
+| `morphine` | 0.55 | 1.0 | 1.6 | 1.0 | 2nd dose within ~3 min → overdose; `painSuppression > 0.5` hides leg fractures (~5 min) |
 | `naloxone` | – | – | – | – | antidote; reversalAmount = 3.0 |
-| `combat_stimulant_i` | 1.4 | 1.6 | 2.6 | – (via stimulant) | stimulantStrength = 0.97, clottingBoost = 1.0, effectTicks = 3600 (3 min) |
+| `combat_stimulant_i` | 0.9 | 1.0 | 1.6 | – (via stimulant) | stimulantStrength = 0.97, effectTicks = 3600 (3 min) |
 
 ### Combat Stimulant I
 
@@ -417,9 +415,8 @@ While the stimulant is active (`stimulant > 0`):
 - Analgesia floor = `max(analgesia, stimulant)` – acts as near-total pain immunity.
 - Speed = `max(injured_speed, 1.0 + stimulantSpeedBonus * stimulant)` – overrides injury slowdown and boosts above normal (default +30%).
 - Jump penalty cleared (even with broken legs).
-- Clotting boost = 1.0 for the same `effectTicks` window.
 
-One dose adds `doseLoad = 1.4`, just below the overdose threshold of 1.6. A second dose stacks to 2.8, past the lethal threshold of 2.6, making re-dosing during the come-down dangerous.
+Window end with `drugLoad >= 0.6` => blackout (`MedicalEngine.stimulantCrash`), load -> 0.4; wake-up = normal wakeup score, so blood loss or pain keeps the user down. Naloxone before the end avoids it. Second dose or any opioid during the rush => immediate overdose.
 
 ---
 

@@ -26,6 +26,10 @@ public final class MedicalEngine {
     // Local anesthetic (0.9) limb numbing wears off over ~8 min.
     private static final float LOCAL_NUMB_DECAY_PER_TICK = 0.9F / (8 * 60 * 20);
 
+    private static final float STIMULANT_CRASH_LOAD = 0.6F;
+    /** Undecayed load keeps anyone who lost ~300 ml of blood down for many minutes. */
+    private static final float STIMULANT_CRASH_RESIDUE = 0.4F;
+
     private MedicalEngine() {
     }
 
@@ -227,6 +231,7 @@ public final class MedicalEngine {
     private static void advanceSubstances(ServerPlayer player, MedicalProfile profile, long nowTick, int interval) {
         if (profile.getStimulant() > 0.0F && nowTick >= profile.getStimulantEndTick()) {
             profile.setStimulant(0.0F);
+            stimulantCrash(profile, nowTick);
             profile.markDirty();
         }
         if (profile.getClottingBoost() > 0.0F && nowTick >= profile.getClottingBoostEndTick()) {
@@ -272,6 +277,17 @@ public final class MedicalEngine {
                 }
             }
         }
+    }
+
+    /** The overdose a stimulant masked while it ran; naloxone before the end avoids it. */
+    static void stimulantCrash(MedicalProfile profile, long nowTick) {
+        if (profile.getDrugLoad() < STIMULANT_CRASH_LOAD || profile.isOverdoseUnconscious()
+                || profile.getBlackoutGraceUntil() > 0L || profile.isAsphyxiating()
+                || profile.isAsphyxiaUnconscious()) {
+            return;
+        }
+        profile.setDrugLoad(STIMULANT_CRASH_RESIDUE);
+        profile.setBlackoutGraceUntil(nowTick + Math.max(1, MedicalConfig.blackoutGraceTicks()));
     }
 
     private static void attemptWake(ServerPlayer player, MedicalProfile profile) {

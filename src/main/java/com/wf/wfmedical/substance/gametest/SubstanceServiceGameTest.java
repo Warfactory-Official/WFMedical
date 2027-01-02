@@ -4,6 +4,7 @@ import com.wf.wfmedical.WFMedical;
 import com.wf.wfmedical.body.attachment.IMedicalData;
 import com.wf.wfmedical.body.attachment.MedicalAttachments;
 import com.wf.wfmedical.body.MedicalConfig;
+import com.wf.wfmedical.body.MedicalEngine;
 import com.wf.wfmedical.body.MedicalProfile;
 import com.wf.wfmedical.substance.Substance;
 import com.wf.wfmedical.substance.Substances;
@@ -270,6 +271,25 @@ public class SubstanceServiceGameTest {
         if (medicProfile.getDrugLoad() != 0.0F || medicProfile.getPainSuppression() != 0.0F) {
             helper.fail("the medic dosed themselves instead of the patient");
         }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = WFMedical.MOD_ID, template = TEMPLATE)
+    public void theRushEndsInABlackout(GameTestHelper helper) {
+        if (injectablesOff(helper)) {
+            return;
+        }
+        TestBodies.Victim v = TestBodies.victim(helper);
+        MedicalProfile profile = TestBodies.profileOf(helper, v);
+        SubstanceService.inject(v, stimulant());
+        helper.assertTrue(profile.getBlackoutGraceUntil() <= 0L, "one dose overdosed at once");
+        profile.setStimulantEndTick(helper.getLevel().getGameTime());
+        for (int i = 0; i <= MedicalConfig.updateIntervalTicks(); i++) {
+            v.tickCount = i;
+            MedicalEngine.onPlayerTick(v);
+        }
+        helper.assertTrue(profile.getStimulant() == 0.0F && profile.getBlackoutGraceUntil() > 0L,
+                "no crash: stimulant " + profile.getStimulant() + ", grace " + profile.getBlackoutGraceUntil());
         helper.succeed();
     }
 }

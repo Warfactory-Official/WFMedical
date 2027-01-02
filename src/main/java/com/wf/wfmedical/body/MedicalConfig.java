@@ -435,8 +435,8 @@ public final class MedicalConfig {
         TOURNIQUET_BLEED_MULTIPLIER = b
                 .comment("Multiplier applied to a limb's bleeding while a TOURNIQUET is on it (arms/legs only). "
                         + "Lower = a tourniquet slows blood loss more; it never fully stops it and does NOT treat "
-                        + "the underlying wound (remove it and full bleeding returns). Default 0.20.")
-                .defineInRange("tourniquetBleedMultiplier", 0.20D, 0.0D, 1.0D);
+                        + "the underlying wound (remove it and full bleeding returns). Default 0.05.")
+                .defineInRange("tourniquetBleedMultiplier", 0.05D, 0.0D, 1.0D);
         TOURNIQUET_LEG_SPEED_MULTIPLIER = b
                 .comment("Movement multiplier applied PER LEG wearing a tourniquet (0.85 = 15% slower per leg) "
                         + "so leaving them on permanently is discouraged. Default 0.85.")

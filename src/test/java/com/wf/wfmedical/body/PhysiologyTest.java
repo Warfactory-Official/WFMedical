@@ -627,13 +627,39 @@ class PhysiologyTest {
     }
 
     @Nested
+    class DrugsAndBleeding {
+
+        @Test
+        void morphineMasksABrokenLegAndPainkillersDoNot() {
+            Fixtures.wound(profile, registry, LimbType.LEFT_LEG, "fracture", 1.0F);
+            profile.setPainSuppression(0.5F);
+            assertTrue(compute().sprintBlocked());
+            assertEquals(0.0F, compute().jumpMultiplier(), EPS);
+
+            profile.setPainSuppression(1.0F);
+            DerivedStats s = compute();
+            assertFalse(s.sprintBlocked());
+            assertEquals(1.0F, s.movementMultiplier(), EPS);
+            assertTrue(s.anyLegFracture());
+        }
+
+        @Test
+        void clottingSlowsEveryWoundByItsStrength() {
+            Fixtures.wound(profile, registry, LimbType.TORSO, "puncture", 1.0F);
+            double before = compute().totalBleeding();
+            profile.setClottingBoost(0.6F);
+            assertEquals(before * 0.4D, compute().totalBleeding(), 1.0e-4D);
+        }
+    }
+
+    @Nested
     class LimbDepletion {
 
         /** Drain a limb past its health share so it reads as destroyed. */
         private void destroy(LimbType lt) {
-            // internal_bleeding at max severity asks 5.0 points; every limb's share is below that except
+            // internal_bleeding at max severity asks 2.0 points; every limb's share is below that except
             // the torso (0.55*30=16.5) and head (0.35*30=10.5), so stack enough to clear the cap.
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < 9; i++) {
                 Fixtures.wound(profile, registry, lt, "internal_bleeding", 1.0F);
             }
         }

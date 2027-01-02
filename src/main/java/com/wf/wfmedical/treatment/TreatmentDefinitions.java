@@ -68,7 +68,7 @@ public final class TreatmentDefinitions {
         Map<String, Treatment> m = new LinkedHashMap<>();
         m.put("wfmedical:bandage", new Treatment(TreatmentAction.REDUCE_BLEEDING,
                 EnumSet.of(TraumaCategory.LACERATION, TraumaCategory.PUNCTURE, TraumaCategory.CRUSH_INJURY),
-                0.5F, 0.0D, 40, false));
+                0.5F, 0.0D, 60, false));
         m.put("wfmedical:splint", new Treatment(TreatmentAction.STABILIZE_FRACTURE,
                 EnumSet.of(TraumaCategory.FRACTURE), 1.0F, 0.0D, 60, false));
         m.put("wfmedical:suture_kit", new Treatment(TreatmentAction.SUTURE_WOUND,

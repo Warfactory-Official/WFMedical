@@ -212,7 +212,7 @@ public final class TreatmentService {
                 if (!treatment.appliesTo(t.getType().getCategory())) {
                     continue;
                 }
-                if (!t.getType().respondsTo(action)) {
+                if (!t.getType().respondsTo(action) || isSettled(t, action)) {
                     continue;
                 }
                 float score = priority(action, t) + t.getSeverity();
@@ -223,6 +223,21 @@ public final class TreatmentService {
             }
         }
         return best;
+    }
+
+    /** {@code action} would leave {@code t} unchanged. */
+    private static boolean isSettled(Trauma t, TreatmentAction action) {
+        TraumaResponse resp = t.getType().response(action);
+        if (resp == null || (resp.heals() && !t.isTreated())) {
+            return false;
+        }
+        return switch (resp.effect()) {
+            case STOP_BLEED -> t.getBleedFactor() <= 0.0F;
+            case REDUCE_BLEED -> t.getBleedFactor() <= resp.factor();
+            case SUTURE -> t.getBleedFactor() <= 0.0F && t.isClosed();
+            case STABILIZE -> t.isStabilized();
+            case HEAL -> false;
+        };
     }
 
     public static boolean canTreatLimb(MedicalProfile profile, Treatment treatment, LimbType limbType) {
@@ -241,7 +256,8 @@ public final class TreatmentService {
             return (limbType.isArm() || limbType.isLeg()) && !limb.hasTourniquet();
         }
         for (Trauma t : limb.getTraumas()) {
-            if (treatment.appliesTo(t.getType().getCategory()) && t.getType().respondsTo(action)) {
+            if (treatment.appliesTo(t.getType().getCategory()) && t.getType().respondsTo(action)
+                    && !isSettled(t, action)) {
                 // A dressing is only useful while the wound is actually bleeding.
                 if (action == TreatmentAction.REDUCE_BLEEDING && t.bleeding() <= 0.0F) {
                     continue;

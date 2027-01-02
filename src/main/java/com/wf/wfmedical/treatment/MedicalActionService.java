@@ -360,7 +360,17 @@ public final class MedicalActionService {
         patient.setReviveGraceUntilTick(actor.level().getGameTime()
                 + Math.max(0, MedicalConfig.resuscitateGraceTicks()));
         patient.markDirty();
+        boolean awake = !patient.recompute(MedicalConfig.toPhysiologyParams()).unconscious();
+        if (!awake) {
+            patient.setUnconsciousLatched(true);
+            patient.setReviveGraceUntilTick(0L);
+            patient.markDirty();
+        }
         syncTarget(target, targetData);
+        if (!awake) {
+            actor.displayClientMessage(Component.translatable("gui.wfmedical.resuscitate.needs_treatment"), true);
+            return;
+        }
         actor.displayClientMessage(Component.translatable("gui.wfmedical.resuscitate.success"), true);
         if (target instanceof ServerPlayer patientPlayer) {
             patientPlayer.displayClientMessage(
